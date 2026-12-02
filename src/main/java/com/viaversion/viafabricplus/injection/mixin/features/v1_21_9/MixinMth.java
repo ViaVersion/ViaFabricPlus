@@ -27,6 +27,7 @@ import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -38,9 +39,25 @@ public abstract class MixinMth {
     @Final
     private static float[] SIN;
 
+    // Mth.sin and Mth.cos run for every model part, particle and camera step, often off the render thread.
+    // Comparing a special target version runs its comparator, so the result is kept with the version it was made for.
+    @Unique
+    private static volatile TableScaling viaFabricPlus$tableScaling = new TableScaling(null, false);
+
+    @Unique
+    private static boolean viaFabricPlus$tableScaling() {
+        final ProtocolVersion target = ViaFabricPlus.api().targetVersion();
+        TableScaling scaling = viaFabricPlus$tableScaling;
+        if (scaling.version != target) {
+            scaling = new TableScaling(target, target.olderThanOrEqualTo(ProtocolVersion.v1_21_9));
+            viaFabricPlus$tableScaling = scaling;
+        }
+        return scaling.active;
+    }
+
     @Inject(method = "sin", at = @At("HEAD"), cancellable = true)
     private static void changeSinScaling(double i, CallbackInfoReturnable<Float> cir) {
-        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_9)) {
+        if (viaFabricPlus$tableScaling()) {
             final float index = (float) i; // Convert back as float; the game still passes the same types
             cir.setReturnValue(SIN[(int) (index * 10430.378F) & 65535]);
         }
@@ -48,10 +65,14 @@ public abstract class MixinMth {
 
     @Inject(method = "cos", at = @At("HEAD"), cancellable = true)
     private static void changeCosScaling(double i, CallbackInfoReturnable<Float> cir) {
-        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_9)) {
+        if (viaFabricPlus$tableScaling()) {
             final float index = (float) i;
             cir.setReturnValue(SIN[(int) (index * 10430.378F + 16384.0F) & 65535]);
         }
+    }
+
+    @Unique
+    private record TableScaling(ProtocolVersion version, boolean active) {
     }
 
 }

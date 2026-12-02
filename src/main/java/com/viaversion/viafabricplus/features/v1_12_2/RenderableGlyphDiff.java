@@ -67,12 +67,26 @@ public final class RenderableGlyphDiff {
         }
     }
 
+    // Text layout asks for every drawn character, and comparing a special target version runs its comparator.
+    private static volatile Target target = new Target(null, false);
+
     public static boolean isGlyphRenderable(final int codePoint) {
-        if (ViaFabricPlus.api().targetVersion().newerThanOrEqualTo(v1_20)) { // 1.20 switched to using Unihex as a main font
-            return !RENDERABLE_GLYPH_DIFF.containsKey(codePoint) || ViaFabricPlus.api().targetVersion().newerThanOrEqualTo(RENDERABLE_GLYPH_DIFF.get(codePoint));
-        } else {
-            return RENDERABLE_GLYPH_DIFF_LEGACY.containsKey(codePoint) && ViaFabricPlus.api().targetVersion().newerThanOrEqualTo(RENDERABLE_GLYPH_DIFF_LEGACY.get(codePoint));
+        final ProtocolVersion version = ViaFabricPlus.api().targetVersion();
+        Target current = target;
+        if (current.version != version) {
+            current = new Target(version, version.newerThanOrEqualTo(v1_20));
+            target = current;
         }
+        if (current.unihex) { // 1.20 switched to using Unihex as a main font
+            final ProtocolVersion added = RENDERABLE_GLYPH_DIFF.get(codePoint);
+            return added == null || version.newerThanOrEqualTo(added);
+        } else {
+            final ProtocolVersion added = RENDERABLE_GLYPH_DIFF_LEGACY.get(codePoint);
+            return added != null && version.newerThanOrEqualTo(added);
+        }
+    }
+
+    private record Target(ProtocolVersion version, boolean unihex) {
     }
 
 }
