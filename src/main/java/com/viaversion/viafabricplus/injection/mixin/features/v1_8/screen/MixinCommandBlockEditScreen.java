@@ -50,9 +50,9 @@ public abstract class MixinCommandBlockEditScreen {
     @Inject(method = "init", at = @At("TAIL"))
     private void removeWidgets(CallbackInfo ci) {
         if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_8)) {
-            modeButton.visible = false;
-            conditionalButton.visible = false;
-            autoexecButton.visible = false;
+            modeButton.setVisible(false);
+            conditionalButton.setVisible(false);
+            autoexecButton.setVisible(false);
 
             updateGui();
         }

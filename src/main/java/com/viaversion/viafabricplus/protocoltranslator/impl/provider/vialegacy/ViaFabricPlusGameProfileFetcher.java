@@ -34,11 +34,12 @@ import java.net.Proxy;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.SharedConstants;
 import net.raphimc.vialegacy.protocol.release.r1_7_6_10tor1_8.provider.GameProfileFetcher;
 
 public final class ViaFabricPlusGameProfileFetcher extends GameProfileFetcher {
 
-    private static final DiscoveryService DISCOVERY_SERVICE = MinecraftServicesDiscoveryService.create(Proxy.NO_PROXY);
+    private static final DiscoveryService DISCOVERY_SERVICE = MinecraftServicesDiscoveryService.create(Proxy.NO_PROXY, SharedConstants.getCurrentVersion().id());
     private static final SessionService SESSION_SERVICE = DISCOVERY_SERVICE.createMinecraftSessionService();
     private static final GameProfileRepository GAME_PROFILE_REPOSITORY = DISCOVERY_SERVICE.createProfileRepository();
 

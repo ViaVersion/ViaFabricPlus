@@ -23,7 +23,6 @@ package com.viaversion.viafabricplus.injection.mixin.features.v1_8.entity;
 
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Final;
@@ -41,21 +40,21 @@ public abstract class MixinPlayer {
     @Final
     private Abilities abilities;
 
-    @Redirect(method = "getAttackStrengthScale", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F"))
+    @Redirect(method = "getAttackStrengthScale", at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(FFF)F"))
     private float removeAttackCooldown(final float value, final float min, final float max) {
         if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_8)) {
             return 1.0F;
         } else {
-            return Mth.clamp(value, min, max);
+            return Math.clamp(value, min, max);
         }
     }
 
-    @Redirect(method = "getItemSwapScale", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F"))
+    @Redirect(method = "getItemSwapScale", at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(FFF)F"))
     private float removeSwapCooldown(final float value, final float min, final float max) {
         if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_8)) {
             return 1.0F;
         } else {
-            return Mth.clamp(value, min, max);
+            return Math.clamp(value, min, max);
         }
     }
 

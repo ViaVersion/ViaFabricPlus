@@ -71,7 +71,7 @@ public final class FeaturesLoading {
 
             EnvironmentAttributes.RESPAWN_ANCHOR_WORKS.isSyncable = newVersion.olderThanOrEqualTo(ProtocolVersion.v1_21_9);
 
-            for (final FlowingFluid fluid : List.of(Fluids.FLOWING_WATER, Fluids.WATER, Fluids.FLOWING_LAVA, Fluids.LAVA)) {
+            for (final FlowingFluid fluid : List.of(Fluids.WATER, Fluids.LAVA)) {
                 fluid.shapes.clear();
             }
         }));

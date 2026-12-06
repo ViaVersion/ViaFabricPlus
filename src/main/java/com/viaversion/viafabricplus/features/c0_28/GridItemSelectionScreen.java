@@ -141,8 +141,10 @@ public final class GridItemSelectionScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
+        final int mouseX = context.mouseX();
+        final int mouseY = context.mouseY();
         if (woolSelectionMode) {
             renderWoolColors(context, mouseX, mouseY);
             return;

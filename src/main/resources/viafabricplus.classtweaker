@@ -38,6 +38,7 @@ accessible method net/minecraft/client/renderer/debug/GameTestBlockHighlightRend
 accessible method net/minecraft/client/gui/font/FontSet$SelectedGlyphs <init> (Ljava/util/function/Supplier;Ljava/util/function/Supplier;)V
 accessible method com/mojang/realmsclient/RealmsMainScreen$CrossButton <init> (Lnet/minecraft/client/gui/components/Button$OnPress;Lnet/minecraft/network/chat/Component;)V
 accessible method net/minecraft/world/level/saveddata/maps/MapItemSavedData calculateRotation (Lnet/minecraft/world/level/LevelAccessor;D)B
+accessible method net/minecraft/network/protocol/handshake/ClientIntent id ()I
 
 extendable method net/minecraft/world/entity/Entity moveOrInterpolateTo (Lnet/minecraft/world/phys/Vec3;FF)V
 

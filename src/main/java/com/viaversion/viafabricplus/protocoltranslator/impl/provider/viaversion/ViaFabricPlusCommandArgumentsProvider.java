@@ -27,7 +27,6 @@ import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.network.chat.SignableCommand;
 
 public final class ViaFabricPlusCommandArgumentsProvider extends SignableCommandArgumentsProvider {
 
@@ -36,8 +35,7 @@ public final class ViaFabricPlusCommandArgumentsProvider extends SignableCommand
         final ClientPacketListener network = Minecraft.getInstance().getConnection();
 
         if (network != null) {
-            return SignableCommand.of(
-                    network.getCommands().parse(command, network.getSuggestionsProvider())).
+            return network.commandSuggestions().parse(command, network.getSuggestionsProvider()).signables().
                 arguments().stream().
                 map(function -> new Pair<>(function.name(), function.value())).
                 toList();
