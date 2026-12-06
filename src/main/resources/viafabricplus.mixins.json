@@ -391,6 +391,7 @@
     "features.v1_8.movement.MixinEntity",
     "features.v1_8.movement.MixinLivingEntity",
     "features.v1_8.movement.MixinLocalPlayer",
+    "features.v1_8.movement.MixinMovementTracker",
     "features.v1_8.screen.MixinBrewingStandMenu_FuelSlot",
     "features.v1_8.screen.MixinCommandBlockEditScreen",
     "features.v1_8.screen.MixinInventoryMenu",
