@@ -31,7 +31,6 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.TabButton;
 import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.components.tabs.TabManager;
@@ -86,14 +85,14 @@ public abstract class VFPTabbedScreen<T> extends VFPScreen {
     protected void init() {
         this.tabKeys = this.tabs();
         final ImmutableList.Builder<Tab> listTabs = ImmutableList.builder();
-        final ImmutableList.Builder<TabButton> tabButtons = ImmutableList.builder();
+        final VFPTabBar.Builder tabBar = new VFPTabBar.Builder(this.tabManager, CONTENT_TOP, this.width);
         for (final T tab : this.tabKeys) {
             final ListTab listTab = new ListTab(tab);
             listTabs.add(listTab);
-            tabButtons.add(new MenuTabBar.MenuTabButton(this.tabManager, listTab, 0, MenuTabBar.HEIGHT));
+            tabBar.addTab(new MenuTabBar.MenuTabButton(this.tabManager, listTab, 0, MenuTabBar.HEIGHT, this.tabTitle(tab)), listTab);
         }
         this.tabWidgets = listTabs.build();
-        this.tabBar = this.addRenderableWidget(new VFPTabBar(CONTENT_TOP, this.width, MenuTabBar.HEIGHT, this.tabManager, tabButtons.build(), this.tabWidgets));
+        this.tabBar = this.addRenderableWidget(tabBar.build());
 
         // The search results are held by a tab which isn't part of the tab bar, so selecting them
         // deselects all other tabs without any further handling
@@ -156,18 +155,11 @@ public abstract class VFPTabbedScreen<T> extends VFPScreen {
 
     private final class ListTab implements Tab {
 
-        private final @Nullable T tab;
         private final FrameLayout layout = new FrameLayout();
         private final TabList list;
 
         private ListTab(final @Nullable T tab) {
-            this.tab = tab;
             this.list = new TabList(minecraft, width, height, listBottomMargin(), entryHeight(), tab);
-        }
-
-        @Override
-        public @NonNull Component getTabTitle() {
-            return this.tab == null ? SEARCH_TITLE : tabTitle(this.tab);
         }
 
         @Override

@@ -33,8 +33,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "net.minecraft.world.inventory.BrewingStandMenu$FuelSlot")
 public abstract class MixinBrewingStandMenu_FuelSlot extends Slot {
 
-    public MixinBrewingStandMenu_FuelSlot(Container inventory, int index, int x, int y) {
-        super(inventory, index, x, y);
+    public MixinBrewingStandMenu_FuelSlot(final Container container, final int slot, final int x, final int y, final Section section) {
+        super(container, slot, x, y, section);
     }
 
     @Inject(method = "mayPlaceItem(Lnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true)

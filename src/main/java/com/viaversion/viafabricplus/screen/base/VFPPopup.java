@@ -23,9 +23,9 @@ package com.viaversion.viafabricplus.screen.base;
 
 import com.mojang.realmsclient.RealmsMainScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.PopupScreen;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
@@ -86,14 +86,12 @@ public abstract class VFPPopup extends VFPScreen {
     }
 
     @Override
-    public void extractBackground(final @NonNull GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+    public void extractBackground(final @NonNull GuiGraphicsExtractor graphics) {
         if (this.prevScreen == null) {
-            super.extractBackground(graphics, mouseX, mouseY, a);
+            super.extractBackground(graphics);
         } else {
             // Keeps the screen the popup was opened from visible behind it, dimmed by the transparent background
-            this.prevScreen.extractBackground(graphics, mouseX, mouseY, a);
-            graphics.nextStratum();
-            this.prevScreen.extractRenderState(graphics, -1, -1, a);
+            extractBackgroundScreen(graphics, this.prevScreen);
             graphics.nextStratum();
             this.extractTransparentBackground(graphics);
         }
@@ -102,7 +100,7 @@ public abstract class VFPPopup extends VFPScreen {
         final int y = this.panel.top() - PopupScreen.BG_BORDER_WITH_SPACING;
         final int width = this.panel.width() + 2 * PopupScreen.BG_BORDER_WITH_SPACING;
         final int height = this.panel.height() + 2 * PopupScreen.BG_BORDER_WITH_SPACING;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PopupScreen.BACKGROUND_SPRITE, x, y, width, height);
+        graphics.blitSprite(GuiPipeline.TEXTURED, PopupScreen.BACKGROUND_SPRITE, x, y, width, height);
     }
 
     @Override

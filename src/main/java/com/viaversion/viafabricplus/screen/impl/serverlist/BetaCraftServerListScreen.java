@@ -41,10 +41,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.FaviconTexture;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -163,7 +164,7 @@ public final class BetaCraftServerListScreen extends VFPTabbedScreen<BCVersionCa
         private static final int DETAILS_COLOR = 0xFFAAAAAA;
 
         // The icons are sent as raw PNG data, so they have to be uploaded as textures at once
-        private static final Map<String, Identifier> ICONS = new HashMap<>();
+        private static final Map<String, Icon> ICONS = new HashMap<>();
 
         private final BCServerInfo server;
         private final Identifier icon;
@@ -176,39 +177,30 @@ public final class BetaCraftServerListScreen extends VFPTabbedScreen<BCVersionCa
         }
 
         private static Identifier icon(final BCServerInfo server) {
-            return ICONS.computeIfAbsent(server.socket(), _ -> uploadIcon(server));
+            return ICONS.computeIfAbsent(server.socket(), _ -> uploadIcon(server)).location();
         }
 
         // The servers of a refreshed list may carry changed icons or be gone entirely, so the old textures are dropped
         private static void releaseIcons() {
-            for (final Identifier texture : ICONS.values()) {
-                if (texture != FaviconTexture.MISSING_LOCATION) { // Only the icons we uploaded ourselves are ours to free
-                    Minecraft.getInstance().getTextureManager().release(texture);
-                }
-            }
+            ICONS.values().forEach(Icon::close);
             ICONS.clear();
         }
 
-        private static Identifier uploadIcon(final BCServerInfo server) {
+        private static Icon uploadIcon(final BCServerInfo server) {
             final Optional<byte[]> icon = server.icon();
             if (icon.isEmpty()) {
-                return FaviconTexture.MISSING_LOCATION;
+                return Icon.MISSING;
             }
 
             // The icons are not limited to the 64x64 of vanilla server icons, so FaviconTexture rejects them
-            final Identifier texture = Identifier.fromNamespaceAndPath("viafabricplus", "betacraft/" + Util.sanitizeName(server.socket(), Identifier::validPathChar) + "/icon");
-            NativeImage image = null;
-            try {
-                image = NativeImage.read(icon.get());
-                Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(() -> "BetaCraft server icon " + server.socket(), image));
-                return texture;
+            final Identifier location = Identifier.fromNamespaceAndPath("viafabricplus", "betacraft/" + Util.sanitizeName(server.socket(), Identifier::validPathChar) + "/icon");
+            try (final NativeImage image = NativeImage.read(icon.get())) {
+                final TextureResources texture = TextureResources.from2dImage(() -> "BetaCraft server icon " + server.socket(), image);
+                Minecraft.getInstance().getTextureManager().registerProvider(location, new ExternalTextureProvider(texture));
+                return new Icon(texture, location);
             } catch (final Throwable throwable) {
-                if (image != null) {
-                    image.close();
-                }
-
                 ViaFabricPlusImpl.impl().logger().warn("Failed to read the icon of the BetaCraft server {}", server.name(), throwable);
-                return FaviconTexture.MISSING_LOCATION;
+                return Icon.MISSING;
             }
         }
 
@@ -224,7 +216,7 @@ public final class BetaCraftServerListScreen extends VFPTabbedScreen<BCVersionCa
 
         @Override
         public void mappedRender(GuiGraphicsExtractor context, int entryWidth, int entryHeight) {
-            context.blit(RenderPipelines.GUI_TEXTURED, this.icon, SLOT_MARGIN, (entryHeight - ICON_SIZE) / 2, 0, 0, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
+            context.blit(GuiPipeline.TEXTURED, this.icon, SLOT_MARGIN, (entryHeight - ICON_SIZE) / 2, 0, 0, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
 
             final Font font = Minecraft.getInstance().font;
             final int nameY = entryHeight / 2 - font.lineHeight - 1;
@@ -246,6 +238,20 @@ public final class BetaCraftServerListScreen extends VFPTabbedScreen<BCVersionCa
             context.text(font, this.name, TEXT_OFFSET, nameY, -1);
             context.text(font, this.server.socket(), TEXT_OFFSET, detailsY, DETAILS_COLOR);
             context.disableScissor();
+        }
+
+        private record Icon(@Nullable TextureResources texture, Identifier location) {
+
+            private static final Icon MISSING = new Icon(null, FaviconTexture.MISSING_LOCATION);
+
+            // The texture manager doesn't own externally provided textures, so they have to be closed here as well
+            private void close() {
+                if (this.texture != null) { // Only the icons we uploaded ourselves are ours to free
+                    Minecraft.getInstance().getTextureManager().release(this.location);
+                    this.texture.close();
+                }
+            }
+
         }
     }
 

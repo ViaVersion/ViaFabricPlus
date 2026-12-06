@@ -29,9 +29,9 @@ import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
@@ -107,7 +107,7 @@ public final class ProtocolSlot extends VFPListEntry {
             context.fill(0, 0, entryWidth, entryHeight, SELECTED_BACKGROUND_COLOR);
         }
 
-        context.blitSprite(RenderPipelines.GUI_TEXTURED, context.getSprite(this.icon), SLOT_MARGIN, (entryHeight - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE);
+        context.blitSprite(GuiPipeline.TEXTURED, context.getSprite(this.icon), SLOT_MARGIN, (entryHeight - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE);
 
         final Font font = Minecraft.getInstance().font;
         final int nameColor = !selectable ? CommonColors.GRAY : selected ? SELECTED_COLOR : -1;

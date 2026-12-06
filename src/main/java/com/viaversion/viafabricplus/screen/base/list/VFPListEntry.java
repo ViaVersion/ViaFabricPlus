@@ -73,7 +73,7 @@ public abstract class VFPListEntry extends ObjectSelectionList.Entry<VFPListEntr
     }
 
     @Override
-    public void extractContent(final @NonNull GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final boolean hovered, final float deltaTicks) {
+    public void extractContent(final @NonNull GuiGraphicsExtractor graphics, final boolean hovered) {
         final Matrix3x2fStack matrices = graphics.pose();
 
         // The content is translated to the entry, so everything below renders in the entry's own space

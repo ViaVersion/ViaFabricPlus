@@ -42,7 +42,7 @@ public final class VFPTextEntry extends VFPListEntry {
     }
 
     @Override
-    public void extractContent(final @NonNull GuiGraphicsExtractor context, final int mouseX, final int mouseY, final boolean hovered, final float deltaTicks) {
+    public void extractContent(final @NonNull GuiGraphicsExtractor context, final boolean hovered) {
         final Matrix3x2fStack matrices = context.pose();
 
         // The text isn't clickable, so it's rendered without the background of a normal entry

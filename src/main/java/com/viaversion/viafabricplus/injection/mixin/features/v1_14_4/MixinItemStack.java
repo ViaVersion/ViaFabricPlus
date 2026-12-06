@@ -89,7 +89,7 @@ public abstract class MixinItemStack {
                 final int lvl = enchantment.getIntOr("lvl", 0);
                 if (registryLookup != null) {
                     final Optional<Holder.Reference<Enchantment>> v = registryLookup.lookupOrThrow(Registries.ENCHANTMENT).get(e);
-                    v.ifPresent(enchantmentReference -> tooltip.accept(Enchantment.getFullname(enchantmentReference, Mth.clamp(lvl, Short.MIN_VALUE, Short.MAX_VALUE))));
+                    v.ifPresent(enchantmentReference -> tooltip.accept(Enchantment.getFullname(enchantmentReference, Math.clamp(lvl, Short.MIN_VALUE, Short.MAX_VALUE))));
                 }
             });
         }

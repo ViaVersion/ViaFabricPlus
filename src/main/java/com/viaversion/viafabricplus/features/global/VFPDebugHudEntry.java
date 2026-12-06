@@ -28,6 +28,7 @@ import com.viaversion.viaversion.api.connection.UserConnection;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.components.debug.DebugGroup;
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.resources.Identifier;
@@ -43,6 +44,7 @@ import org.jspecify.annotations.NonNull;
 public final class VFPDebugHudEntry implements DebugScreenEntry {
 
     public static final Identifier ID = Identifier.fromNamespaceAndPath("viafabricplus", "viafabricplus");
+    private static final DebugGroup GROUP = DebugGroup.Builder.titleless().build(); // TODO Make better
 
     @Override
     public void display(final @NonNull DebugScreenDisplayer lines, @Nullable final Level world, @Nullable final LevelChunk clientChunk, @Nullable final LevelChunk chunk) {
@@ -51,7 +53,7 @@ public final class VFPDebugHudEntry implements DebugScreenEntry {
 
         final UserConnection connection = ViaFabricPlus.api().userConnection();
         if (connection == null) {
-            lines.addLine(information.getFirst());
+            lines.addToGroup(GROUP, information.getFirst());
             return;
         }
 
@@ -70,7 +72,7 @@ public final class VFPDebugHudEntry implements DebugScreenEntry {
             information.add("CPE extensions: " + extensionProtocolMetadataStorage.getExtensionCount());
         }
 
-        lines.addToGroup(ID, information);
+        lines.addToGroup(GROUP, information);
     }
 
     @Override

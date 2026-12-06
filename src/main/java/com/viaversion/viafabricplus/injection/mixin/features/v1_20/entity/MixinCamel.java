@@ -62,7 +62,7 @@ public abstract class MixinCamel extends AbstractHorse {
         final float passengerYaw = passenger.getYRot();
 
         final float deltaDegrees = Mth.wrapDegrees(passengerYaw - this.getYRot());
-        final float clampedDelta = Mth.clamp(deltaDegrees, -160.0F, 160.0F);
+        final float clampedDelta = Math.clamp(deltaDegrees, -160.0F, 160.0F);
         passenger.yRotO += clampedDelta - deltaDegrees;
 
         final float newYaw = passengerYaw + clampedDelta - deltaDegrees;

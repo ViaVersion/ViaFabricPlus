@@ -24,14 +24,13 @@ package com.viaversion.viafabricplus.protocoltranslator.impl.command;
 import com.viaversion.viaversion.api.command.ViaCommandSender;
 import java.util.UUID;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 
 public final class ViaFabricPlusCommandSender implements ViaCommandSender {
 
-    private final SharedSuggestionProvider source;
+    private final FabricClientCommandSource source;
 
-    public ViaFabricPlusCommandSender(final SharedSuggestionProvider source) {
+    public ViaFabricPlusCommandSender(final FabricClientCommandSource source) {
         this.source = source;
     }
 
@@ -42,17 +41,17 @@ public final class ViaFabricPlusCommandSender implements ViaCommandSender {
 
     @Override
     public void sendMessage(String s) {
-        ((FabricClientCommandSource) source).sendFeedback(Component.nullToEmpty(s.replace("/viaversion", "/viafabricplus"))); // ViaVersion doesn't support changing the root command name, so we have to do it ourselves
+        source.sendFeedback(Component.nullToEmpty(s.replace("/viaversion", "/viafabricplus"))); // ViaVersion doesn't support changing the root command name, so we have to do it ourselves
     }
 
     @Override
     public UUID getUUID() {
-        return ((FabricClientCommandSource) source).getPlayer().getUUID();
+        return source.getPlayer().getUUID();
     }
 
     @Override
     public String getName() {
-        return ((FabricClientCommandSource) source).getPlayer().getName().getString();
+        return source.getPlayer().getName().getString();
     }
 
 }

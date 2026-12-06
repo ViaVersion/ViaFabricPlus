@@ -50,7 +50,7 @@ public abstract class MixinStructureBlockEditScreen {
     @Inject(method = "updateMode", at = @At("RETURN"))
     private void hideStrictButton(StructureMode mode, CallbackInfo ci) {
         if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_4)) {
-            strictButton.visible = false;
+            strictButton.setVisible(false);
         }
     }
 
