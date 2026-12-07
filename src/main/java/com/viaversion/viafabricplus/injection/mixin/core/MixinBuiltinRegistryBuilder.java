@@ -40,7 +40,7 @@ public abstract class MixinBuiltinRegistryBuilder {
     @Final
     private WritableRegistry<WritableRegistry<?>> registry;
 
-    @Inject(method = "bootStrap", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/registries/BuiltinRegistryBuilder;freeze()V"))
+    @Inject(method = "createContents", at = @At("TAIL"))
     private void callPostRegistryLoad(CallbackInfo ci) {
         if (this.registry == BuiltInRegistries.REGISTRY) {
             FabricLoader.getInstance().invokeEntrypoints("viafabricplus", ViaFabricPlusEntrypoint.class, ViaFabricPlusEntrypoint::onPostRegistryLoading);
