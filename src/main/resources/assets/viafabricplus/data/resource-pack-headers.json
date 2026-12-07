@@ -221,5 +221,12 @@
       "major": 97,
       "minor": 1
     }
+  },
+  "26.4": {
+    "version": 778,
+    "pack_format": {
+      "major": 104,
+      "minor": 0
+    }
   }
 }
