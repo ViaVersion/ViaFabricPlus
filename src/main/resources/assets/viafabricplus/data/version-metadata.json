@@ -424,7 +424,7 @@
     "key": "wilderness_bound"
   },
   "26.4": {
-    "icon": "block/packed_ice",
+    "icon": "block/packed_ice_bricks",
     "release_date": "2026-12-08",
     "key": "deep_freeze"
   },
