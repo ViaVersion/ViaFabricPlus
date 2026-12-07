@@ -24,12 +24,13 @@ package com.viaversion.viafabricplus.screen.base;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.TabButton;
 import net.minecraft.client.gui.components.tabs.MenuTabBar;
+import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
 
 public final class VFPTabBar extends MenuTabBar {
@@ -50,17 +51,21 @@ public final class VFPTabBar extends MenuTabBar {
         final int tabWidth = Math.min(labelWidth + LABEL_MARGIN * 2, (width - 2 * MARGIN) / this.tabButtons.size()) & ~1; // Even like vanilla
         if (tabWidth > this.tabButtons.getFirst().getWidth()) {
             this.tabButtons.forEach(button -> button.setWidth(tabWidth));
-            this.layout.arrangeElements();
-            this.layout.setX(Mth.roundToward((width - this.layout.getWidth()) / 2, 2));
         }
 
-        this.layout.setY(this.getY());
+        this.layout.setPosition(this.getX(), this.getY());
+        this.layout.arrangeElements();
     }
 
     public static final class Builder extends TabNavigationBar.Builder {
 
         public Builder(final TabManager tabManager, final int y, final int width) {
             super(tabManager, 0, y, width, MenuTabBar.HEIGHT, LinearLayout.Orientation.HORIZONTAL);
+        }
+
+        @Override
+        public TabNavigationBar.@NonNull Builder addTab(final TabButton button, final Tab tab) {
+            return this.addTabToGroup(Align.CENTER, button, tab);
         }
 
         @Override
