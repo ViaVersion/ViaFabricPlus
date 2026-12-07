@@ -37,17 +37,13 @@ import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import com.viaversion.viaversion.api.type.Type;
 import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.api.type.types.version.VersionedTypes;
-import com.viaversion.viaversion.protocols.v1_21_11to26_1.packet.ClientboundPacket26_1;
-import com.viaversion.viaversion.protocols.v1_21_11to26_1.packet.ClientboundPackets26_1;
-import com.viaversion.viaversion.protocols.v1_21_11to26_1.packet.ServerboundPacket26_1;
-import com.viaversion.viaversion.protocols.v1_21_11to26_1.packet.ServerboundPackets26_1;
-import com.viaversion.viaversion.protocols.v1_21_7to1_21_9.packet.ClientboundConfigurationPackets1_21_9;
+import com.viaversion.viaversion.api.type.types.version.VersionedTypesHolder;
 import com.viaversion.viaversion.protocols.v1_21_7to1_21_9.packet.ServerboundConfigurationPackets1_21_9;
-import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ClientboundConfigurationPackets26_3;
-import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ClientboundPacket26_3;
-import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ClientboundPackets26_3;
 import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ServerboundPacket26_3;
 import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ServerboundPackets26_3;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundConfigurationPackets26_4;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPacket26_4;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import com.viaversion.viaversion.util.Key;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -62,7 +58,7 @@ import net.raphimc.vialegacy.protocol.release.r1_7_6_10tor1_8.types.Types1_7_6;
 
 import static com.viaversion.viaversion.util.ProtocolUtil.packetTypeMap;
 
-public final class ViaFabricPlusProtocol extends AbstractProtocol<ClientboundPacket26_3, ClientboundPacket26_3, ServerboundPacket26_3, ServerboundPacket26_3> {
+public final class ViaFabricPlusProtocol extends AbstractProtocol<ClientboundPacket26_4, ClientboundPacket26_4, ServerboundPacket26_3, ServerboundPacket26_3> {
 
     public static final ViaFabricPlusProtocol INSTANCE = new ViaFabricPlusProtocol();
 
@@ -80,13 +76,14 @@ public final class ViaFabricPlusProtocol extends AbstractProtocol<ClientboundPac
         ITEM_TYPES.put(ProtocolVersion.v1_21, ItemTypes.same(VersionedTypes.V1_21.item));
         ITEM_TYPES.put(ProtocolVersion.v1_21_2, ItemTypes.same(VersionedTypes.V1_21_2.item));
         ITEM_TYPES.put(ProtocolVersion.v1_21_4, ItemTypes.same(VersionedTypes.V1_21_4.item));
-        ITEM_TYPES.put(ProtocolVersion.v1_21_5, new ItemTypes(VersionedTypes.V1_21_5.item, VersionedTypes.V1_21_5.lengthPrefixedItem));
-        ITEM_TYPES.put(ProtocolVersion.v1_21_7, new ItemTypes(VersionedTypes.V1_21_6.item, VersionedTypes.V1_21_6.lengthPrefixedItem));
-        ITEM_TYPES.put(ProtocolVersion.v1_21_9, new ItemTypes(VersionedTypes.V1_21_9.item, VersionedTypes.V1_21_9.lengthPrefixedItem));
-        ITEM_TYPES.put(ProtocolVersion.v1_21_11, new ItemTypes(VersionedTypes.V1_21_11.item, VersionedTypes.V1_21_11.lengthPrefixedItem));
-        ITEM_TYPES.put(ProtocolVersion.v26_1, new ItemTypes(VersionedTypes.V26_1.item, VersionedTypes.V26_1.lengthPrefixedItem));
-        ITEM_TYPES.put(ProtocolVersion.v26_2, new ItemTypes(VersionedTypes.V26_2.item, VersionedTypes.V26_2.lengthPrefixedItem));
-        ITEM_TYPES.put(ProtocolVersion.v26_3, new ItemTypes(VersionedTypes.V26_3.item, VersionedTypes.V26_3.lengthPrefixedItem));
+        ITEM_TYPES.put(ProtocolVersion.v1_21_5, ItemTypes.holder1_21_5(VersionedTypes.V1_21_5));
+        ITEM_TYPES.put(ProtocolVersion.v1_21_7, ItemTypes.holder1_21_5(VersionedTypes.V1_21_6));
+        ITEM_TYPES.put(ProtocolVersion.v1_21_9, ItemTypes.holder1_21_5(VersionedTypes.V1_21_9));
+        ITEM_TYPES.put(ProtocolVersion.v1_21_11, ItemTypes.holder1_21_5(VersionedTypes.V1_21_11));
+        ITEM_TYPES.put(ProtocolVersion.v26_1, ItemTypes.holder1_21_5(VersionedTypes.V26_1));
+        ITEM_TYPES.put(ProtocolVersion.v26_2, ItemTypes.holder1_21_5(VersionedTypes.V26_2));
+        ITEM_TYPES.put(ProtocolVersion.v26_3, ItemTypes.holder1_21_5(VersionedTypes.V26_3));
+        ITEM_TYPES.put(ProtocolVersion.v26_4, ItemTypes.holder1_21_5(VersionedTypes.V26_4));
 
         if (!ITEM_TYPES.containsKey(ProtocolTranslationImpl.NATIVE_VERSION)) {
             throw new IllegalStateException("Missing item type for native version");
@@ -94,7 +91,7 @@ public final class ViaFabricPlusProtocol extends AbstractProtocol<ClientboundPac
     }
 
     public ViaFabricPlusProtocol() {
-        super(ClientboundPacket26_3.class, ClientboundPacket26_3.class, ServerboundPacket26_3.class, ServerboundPacket26_3.class);
+        super(ClientboundPacket26_4.class, ClientboundPacket26_4.class, ServerboundPacket26_3.class, ServerboundPacket26_3.class);
     }
 
     @Override
@@ -158,10 +155,10 @@ public final class ViaFabricPlusProtocol extends AbstractProtocol<ClientboundPac
     }
 
     @Override
-    protected PacketTypesProvider<ClientboundPacket26_3, ClientboundPacket26_3, ServerboundPacket26_3, ServerboundPacket26_3> createPacketTypesProvider() {
+    protected PacketTypesProvider<ClientboundPacket26_4, ClientboundPacket26_4, ServerboundPacket26_3, ServerboundPacket26_3> createPacketTypesProvider() {
         return new SimplePacketTypesProvider<>(
-            packetTypeMap(unmappedClientboundPacketType, ClientboundPackets26_3.class, ClientboundConfigurationPackets26_3.class),
-            packetTypeMap(mappedClientboundPacketType, ClientboundPackets26_3.class, ClientboundConfigurationPackets26_3.class),
+            packetTypeMap(unmappedClientboundPacketType, ClientboundPackets26_4.class, ClientboundConfigurationPackets26_4.class),
+            packetTypeMap(mappedClientboundPacketType, ClientboundPackets26_4.class, ClientboundConfigurationPackets26_4.class),
             packetTypeMap(mappedServerboundPacketType, ServerboundPackets26_3.class, ServerboundConfigurationPackets1_21_9.class),
             packetTypeMap(unmappedServerboundPacketType, ServerboundPackets26_3.class, ServerboundConfigurationPackets1_21_9.class)
         );
@@ -171,6 +168,10 @@ public final class ViaFabricPlusProtocol extends AbstractProtocol<ClientboundPac
 
         static ItemTypes same(final Type<Item> type) {
             return new ItemTypes(type, type);
+        }
+
+        static ItemTypes holder1_21_5(final VersionedTypesHolder holder) {
+            return new ItemTypes(holder.item(), holder.lengthPrefixedItem());
         }
 
     }
