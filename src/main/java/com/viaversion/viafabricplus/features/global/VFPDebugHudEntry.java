@@ -28,10 +28,12 @@ import com.viaversion.viaversion.api.connection.UserConnection;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.components.debug.DebugGroup;
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.raphimc.vialegacy.api.LegacyProtocolVersion;
@@ -43,7 +45,7 @@ import org.jspecify.annotations.NonNull;
 
 public final class VFPDebugHudEntry implements DebugScreenEntry {
 
-    public static final Identifier ID = Identifier.fromNamespaceAndPath("viafabricplus", "viafabricplus");
+    public static final ResourceKey<DebugScreenEntry> KEY = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, Identifier.fromNamespaceAndPath("viafabricplus", "viafabricplus"));
     private static final DebugGroup GROUP = DebugGroup.Builder.titleless().build(); // TODO Make better
 
     @Override

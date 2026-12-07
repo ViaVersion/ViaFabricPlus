@@ -74,7 +74,7 @@ public abstract class MixinServerSelectionList_OnlineServerEntry {
     @Unique
     private boolean viaFabricPlus$disableServerPinging = false;
 
-    @WrapOperation(method = "extractContent", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/ThreadPoolExecutor;submit(Ljava/lang/Runnable;)Ljava/util/concurrent/Future;"))
+    @WrapOperation(method = "pingIfNeeded", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/ThreadPoolExecutor;submit(Ljava/lang/Runnable;)Ljava/util/concurrent/Future;"))
     private Future<?> disableServerPinging(ThreadPoolExecutor instance, Runnable runnable, Operation<Future<?>> original) {
         ProtocolVersion version = ((IServerData) serverData).viaFabricPlus$forcedVersion();
         if (version == null) {

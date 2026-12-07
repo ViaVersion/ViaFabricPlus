@@ -44,7 +44,7 @@ public abstract class MixinMinecraft {
         ViaFabricPlusImpl.impl().protocolTranslation().setTargetVersion(ProtocolTranslationImpl.NATIVE_VERSION, true);
     }
 
-    @Inject(method = "doWorldLoad", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;initiateServerboundPlayConnection(Ljava/lang/String;ILnet/minecraft/network/protocol/login/ClientLoginPacketListener;)V"))
+    @Inject(method = "doWorldLoad", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;initiateServerboundPlayConnection(Lnet/minecraft/network/ServerConnectionDetails;Lnet/minecraft/network/protocol/login/ClientLoginPacketListener;)V"))
     private void injectPreviousVersionHandler(LevelStorageSource.LevelStorageAccess levelSourceAccess, PackRepository packRepository, WorldStem worldStem, Optional<GameRules> gameRules, boolean newWorld, CallbackInfo ci, @Local(name = "connection") Connection connection) {
         if (connection.isConnected()) {
             ViaFabricPlusImpl.impl().protocolTranslation().injectionPreviousVersionHandler(connection.channel);

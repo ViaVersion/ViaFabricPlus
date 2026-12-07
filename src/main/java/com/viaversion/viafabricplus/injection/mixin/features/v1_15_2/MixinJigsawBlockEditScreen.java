@@ -66,7 +66,7 @@ public abstract class MixinJigsawBlockEditScreen extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void copyText(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void copyText(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_15_2)) {
             nameEdit.setValue(targetEdit.getValue());
         }

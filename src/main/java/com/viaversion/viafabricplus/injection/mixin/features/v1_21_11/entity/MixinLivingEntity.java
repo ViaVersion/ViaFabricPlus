@@ -24,21 +24,26 @@ package com.viaversion.viafabricplus.injection.mixin.features.v1_21_11.entity;
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viafabricplus.features.v1_21_11.IEntityFluidInteraction;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntity {
 
-    @Redirect(method = "checkFallDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;updateFluidInteraction()Z"))
-    private boolean ignoreLavaFlowUpdate(LivingEntity instance) {
-        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_11)) {
-            ((IEntityFluidInteraction) instance.fluidInteraction).viaFabricPlus$onlyFlowWater(instance::updateFluidInteraction);
-            return false;
-        } else {
-            return instance.updateFluidInteraction();
+    @Inject(method = "checkFallDamage", at = @At("HEAD"))
+    private void addSecondFluidUpdate(boolean onGround, BlockState onState, BlockPos pos, CallbackInfo ci) {
+        final LivingEntity instance = (LivingEntity) (Object) this;
+        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v26_3) && !instance.isInWater()) {
+            if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_11)) {
+                ((IEntityFluidInteraction) instance.fluidInteraction).viaFabricPlus$onlyFlowWater(instance::updateFluidInteraction);
+            } else {
+                instance.updateFluidInteraction();
+            }
         }
     }
 

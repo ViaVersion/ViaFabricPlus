@@ -63,7 +63,7 @@ public abstract class MixinSDLEventHandler implements ISDLEventHandler {
     }
 
     @Redirect(method = "handleKeyEvent", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;execute(Ljava/lang/Runnable;)V"))
-    private void storeKeyEvent(Minecraft instance, Runnable runnable, @Local(argsOnly = true) SDL_Event event, @Local int action, @Local KeyEvent key) {
+    private void storeKeyEvent(Minecraft instance, Runnable runnable, @Local(argsOnly = true) SDL_Event event, @Local Integer action, @Local KeyEvent key) {
         if (this.viaFabricPlus$shouldStoreEvent()) {
             final long handle = getWindowHandle(event);
             this.viaFabricPlus$pendingScreenEvents.offer(() -> this.minecraft.keyboardHandler.keyPress(handle, action, key));

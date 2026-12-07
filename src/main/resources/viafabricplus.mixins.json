@@ -11,7 +11,7 @@
     "compat.ipnext.MixinAutoRefillHandler_ItemSlotMonitor",
     "compat.lithium.MixinEntity",
     "compat.mcstructs.MixinTextComponentSerializer",
-    "core.MixinBuiltInRegistries",
+    "core.MixinBuiltinRegistryBuilder",
     "core.MixinMain",
     "core.MixinMinecraft",
     "core.access.MixinExtensionProtocolMetadataStorage",
@@ -452,7 +452,10 @@
     "features.v26_2.movement.MixinEntity",
     "features.v26_2.movement.MixinEntityFluidInteraction",
     "features.v26_2.movement.MixinLevelReader",
-    "features.v26_2.network.MixinClientPacketListener"
+    "features.v26_2.network.MixinClientPacketListener",
+    "features.v26_3.MixinGui",
+    "features.v26_3.MixinMinecraft",
+    "features.v26_3.movement.MixinEntity"
   ],
   "injectors": {
     "defaultRequire": 1

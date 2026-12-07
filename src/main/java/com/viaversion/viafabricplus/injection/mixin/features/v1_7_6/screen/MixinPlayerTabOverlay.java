@@ -68,7 +68,7 @@ public abstract class MixinPlayerTabOverlay implements IPlayerTabOverlay {
         }
     }
 
-    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
+    @ModifyExpressionValue(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
     private boolean hideSkins(boolean original) {
         return original && !viaFabricPlus$hideSkins;
     }

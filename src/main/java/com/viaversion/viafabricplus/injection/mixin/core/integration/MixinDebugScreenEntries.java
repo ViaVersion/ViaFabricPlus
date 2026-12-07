@@ -28,7 +28,9 @@ import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.client.gui.components.debug.DebugScreenProfile;
-import net.minecraft.resources.Identifier;
+import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
+import net.minecraft.resources.ResourceKey;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -43,21 +45,20 @@ public abstract class MixinDebugScreenEntries {
     @Mutable
     @Shadow
     @Final
-    public static Map<DebugScreenProfile, Map<Identifier, DebugScreenEntryStatus>> PROFILES;
+    public static Map<DebugScreenProfile, Map<ResourceKey<DebugScreenEntry>, DebugScreenEntryStatus>> PROFILES;
 
-    @Shadow
-    private static Identifier register(final Identifier id, final DebugScreenEntry entry) {
-        return null;
+    @Inject(method = "bootstrap", at = @At("TAIL"))
+    private static void registerViaFabricPlusEntry(WritableRegistry<DebugScreenEntry> registry, CallbackInfo ci) {
+        Registry.register(registry, VFPDebugHudEntry.KEY, new VFPDebugHudEntry());
     }
 
     @Inject(method = "<clinit>", at = @At("RETURN"))
     private static void addViaFabricPlusEntry(CallbackInfo ci) {
-        final Identifier id = register(VFPDebugHudEntry.ID, new VFPDebugHudEntry());
-        final Map<DebugScreenProfile, Map<Identifier, DebugScreenEntryStatus>> profiles = new HashMap<>();
-        for (Map.Entry<DebugScreenProfile, Map<Identifier, DebugScreenEntryStatus>> entry : PROFILES.entrySet()) {
-            final Map<Identifier, DebugScreenEntryStatus> entries = new HashMap<>(entry.getValue());
+        final Map<DebugScreenProfile, Map<ResourceKey<DebugScreenEntry>, DebugScreenEntryStatus>> profiles = new HashMap<>();
+        for (Map.Entry<DebugScreenProfile, Map<ResourceKey<DebugScreenEntry>, DebugScreenEntryStatus>> entry : PROFILES.entrySet()) {
+            final Map<ResourceKey<DebugScreenEntry>, DebugScreenEntryStatus> entries = new HashMap<>(entry.getValue());
             if (entry.getKey() == DebugScreenProfile.DEFAULT) {
-                entries.put(id, DebugScreenEntryStatus.IN_OVERLAY);
+                entries.put(VFPDebugHudEntry.KEY, DebugScreenEntryStatus.IN_OVERLAY);
             }
             profiles.put(entry.getKey(), entries);
         }

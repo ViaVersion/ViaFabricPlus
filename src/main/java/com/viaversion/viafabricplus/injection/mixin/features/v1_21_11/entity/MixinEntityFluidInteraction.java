@@ -21,21 +21,21 @@
 
 package com.viaversion.viafabricplus.injection.mixin.features.v1_21_11.entity;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viafabricplus.features.v1_21_11.IEntityFluidInteraction;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityFluidInteraction;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(EntityFluidInteraction.class)
 public abstract class MixinEntityFluidInteraction implements IEntityFluidInteraction {
@@ -52,10 +52,12 @@ public abstract class MixinEntityFluidInteraction implements IEntityFluidInterac
         }
     }
 
-    @Inject(method = "applyCurrentTo", at = @At("HEAD"), cancellable = true)
-    private void ignoreLavaFlowUpdate(TagKey<Fluid> fluid, Entity entity, double scale, CallbackInfo ci) {
-        if (this.viaFabricPlus$onlyFlowWater && fluid != FluidTags.WATER) {
-            ci.cancel();
+    @WrapOperation(method = "applyCurrentsTo", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/Fluid;getFlowScale(Lnet/minecraft/world/level/Level;)D"))
+    private double ignoreLavaFlowUpdate(Fluid instance, Level level, Operation<Double> original) {
+        if (this.viaFabricPlus$onlyFlowWater && !instance.builtInRegistryHolder().is(FluidTags.WATER)) {
+            return 0.0; // Results in a zero impulse for this fluid
+        } else {
+            return original.call(instance, level);
         }
     }
 

@@ -21,18 +21,21 @@
 
 package com.viaversion.viafabricplus.injection.mixin.features.v1_12_2.movement;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import java.util.List;
 import net.minecraft.core.Holder;
-import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityFluidInteraction;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -69,12 +72,13 @@ public abstract class MixinLivingEntity extends Entity {
         return ViaFabricPlus.api().targetVersion().newerThan(ProtocolVersion.v1_12_2) && instance.isSprinting();
     }
 
-    @Redirect(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getFluidHeight(Lnet/minecraft/tags/TagKey;)D"))
-    private double redirectFluidHeight(LivingEntity instance, TagKey<Fluid> tagKey) {
-        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_12_2) && tagKey == FluidTags.WATER && this.isInWater()) {
-            return 1;
+    @WrapOperation(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityFluidInteraction;getFluidsToJumpIn(D)Ljava/util/List;"))
+    private List<Holder<Fluid>> alwaysJumpInWater(EntityFluidInteraction instance, double fluidJumpThreshold, Operation<List<Holder<Fluid>>> original) {
+        final List<Holder<Fluid>> fluids = original.call(instance, fluidJumpThreshold);
+        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_12_2) && fluids.isEmpty() && this.isInWater()) {
+            return List.of(Fluids.WATER.builtInRegistryHolder());
         } else {
-            return instance.getFluidHeight(tagKey);
+            return fluids;
         }
     }
 
