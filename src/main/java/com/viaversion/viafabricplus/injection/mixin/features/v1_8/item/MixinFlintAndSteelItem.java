@@ -25,9 +25,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.FlintAndSteelItem;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
@@ -37,8 +35,8 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinFlintAndSteelItem {
 
     @WrapWithCondition(method = "useOn", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/BlockPos;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V"))
-    private boolean disableItemPlaceSounds(Level instance, Entity except, BlockPos pos, SoundEvent sound, SoundSource source, float volume, float pitch) {
+        target = "Lnet/minecraft/world/item/FlintAndSteelItem;playSound(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/sounds/SoundSource;)V"))
+    private boolean disableItemPlaceSounds(Level level, BlockPos pos, SoundSource source) {
         return ViaFabricPlus.api().targetVersion().newerThan(ProtocolVersion.v1_8);
     }
 

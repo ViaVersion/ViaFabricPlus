@@ -27,11 +27,12 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityFluidInteraction;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidIds;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -58,9 +59,9 @@ public abstract class MixinEntityFluidInteraction {
     }
 
     // The tracker height can be <= 0 inside the raised 1.12 box, 1.12 only checks for any water block in it
-    @Inject(method = "isInFluid", at = @At("RETURN"), cancellable = true)
-    private void checkWaterDirectly(TagKey<Fluid> fluid, CallbackInfoReturnable<Boolean> cir) {
-        if (this.viaFabricPlus$waterEntity != null && fluid == FluidTags.WATER && ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_12_2)) {
+    @Inject(method = "isInFluid(Lnet/minecraft/resources/ResourceKey;)Z", at = @At("RETURN"), cancellable = true)
+    private void checkWaterDirectly(ResourceKey<Fluid> fluid, CallbackInfoReturnable<Boolean> cir) {
+        if (this.viaFabricPlus$waterEntity != null && fluid == FluidIds.WATER && ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_12_2)) {
             final AABB box = viaFabricPlus$getWaterBox(this.viaFabricPlus$waterEntity);
             cir.setReturnValue(this.viaFabricPlus$waterEntity.level().getBlockStatesIfLoaded(box).anyMatch(state -> state.getFluidState().is(FluidTags.WATER)));
         }
@@ -85,6 +86,15 @@ public abstract class MixinEntityFluidInteraction {
             return instance;
         } else {
             return instance.scale(scale);
+        }
+    }
+
+    @Redirect(method = "applyCurrentsTo", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;length()D"))
+    private double dontScaleSmallValues(Vec3 instance) {
+        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_12_2)) {
+            return Double.MAX_VALUE;
+        } else {
+            return instance.length();
         }
     }
 

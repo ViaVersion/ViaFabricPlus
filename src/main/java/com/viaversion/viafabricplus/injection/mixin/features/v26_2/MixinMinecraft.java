@@ -29,7 +29,6 @@ import com.viaversion.viafabricplus.injection.access.v26_2.ILivingEntity;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.InteractionHand;
@@ -55,11 +54,6 @@ public abstract class MixinMinecraft {
         } finally {
             ((ILivingEntity) instance).viaFabricPlus$setSkipSwingPacket(false);
         }
-    }
-
-    @WrapWithCondition(method = "pauseGame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;stopDestroyBlock()V"))
-    private boolean dontStopDestroyingOnPause(MultiPlayerGameMode instance) {
-        return ViaFabricPlus.api().targetVersion().newerThanOrEqualTo(ProtocolVersion.v26_3);
     }
 
 }

@@ -40,7 +40,7 @@ public abstract class MixinInventoryMenu extends AbstractCraftingMenu {
     }
 
     @Redirect(method = "<init>",
-        slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/InventoryMenu$1;<init>(Lnet/minecraft/world/inventory/InventoryMenu;Lnet/minecraft/world/Container;IIILnet/minecraft/world/entity/player/Player;)V")),
+        slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/InventoryMenu$1;<init>(Lnet/minecraft/world/inventory/InventoryMenu;Lnet/minecraft/world/Container;IIILnet/minecraft/world/inventory/Slot$Section;Lnet/minecraft/world/entity/player/Player;)V")),
         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/InventoryMenu;addSlot(Lnet/minecraft/world/inventory/Slot;)Lnet/minecraft/world/inventory/Slot;", ordinal = 0))
     private Slot removeOffhandSlot(InventoryMenu screenHandler, Slot slot) {
         return ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_8) ? null : addSlot(slot);

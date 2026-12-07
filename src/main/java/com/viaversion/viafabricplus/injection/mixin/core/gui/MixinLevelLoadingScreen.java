@@ -42,7 +42,7 @@ public abstract class MixinLevelLoadingScreen extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At("RETURN"))
-    private void renderClassicProgress(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void renderClassicProgress(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         final UserConnection connection = ViaFabricPlus.api().userConnection();
         if (connection != null) {
             final ClassicProgressStorage storage = connection.get(ClassicProgressStorage.class);
