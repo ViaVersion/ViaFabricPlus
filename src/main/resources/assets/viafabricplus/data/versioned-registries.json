@@ -84,7 +84,8 @@
     "minecraft:trial_omen": ">= 1.20.5-1.20.6",
     "minecraft:wither": ">= 1.4.2",
     "minecraft:weakness": ">= b1.8-b1.8.1",
-    "minecraft:breath_of_the_nautilus": ">= 1.21.11"
+    "minecraft:breath_of_the_nautilus": ">= 1.21.11",
+    "minecraft:freezing": ">= 26.4"
   },
   "banner_patterns": {
     "minecraft:diagonal_left": ">= 1.8.x",
@@ -1788,6 +1789,34 @@
     "minecraft:buried_mineshaft_map": ">= 26.3",
     "minecraft:desert_pyramid_map": ">= 26.3",
     "minecraft:abandoned_camp_map": ">= 26.3",
-    "minecraft:warm_ocean_ruins_map": ">= 26.3"
+    "minecraft:warm_ocean_ruins_map": ">= 26.3",
+    "minecraft:calcite_pillar": ">= 26.4",
+    "minecraft:calcite_slab": ">= 26.4",
+    "minecraft:calcite_stairs": ">= 26.4",
+    "minecraft:calcite_wall": ">= 26.4",
+    "minecraft:polished_calcite": ">= 26.4",
+    "minecraft:polished_calcite_slab": ">= 26.4",
+    "minecraft:polished_calcite_stairs": ">= 26.4",
+    "minecraft:polished_calcite_wall": ">= 26.4",
+    "minecraft:polished_calcite_bricks": ">= 26.4",
+    "minecraft:polished_calcite_brick_slab": ">= 26.4",
+    "minecraft:polished_calcite_brick_stairs": ">= 26.4",
+    "minecraft:polished_calcite_brick_wall": ">= 26.4",
+    "minecraft:snow_bricks": ">= 26.4",
+    "minecraft:snow_brick_stairs": ">= 26.4",
+    "minecraft:snow_brick_slab": ">= 26.4",
+    "minecraft:snow_brick_wall": ">= 26.4",
+    "minecraft:chiseled_soulshale": ">= 26.4",
+    "minecraft:packed_ice_bricks": ">= 26.4",
+    "minecraft:packed_ice_brick_slab": ">= 26.4",
+    "minecraft:packed_ice_brick_stairs": ">= 26.4",
+    "minecraft:packed_ice_brick_wall": ">= 26.4",
+    "minecraft:chiseled_packed_ice": ">= 26.4",
+    "minecraft:brittle_ice": ">= 26.4",
+    "minecraft:ice_ball": ">= 26.4",
+    "minecraft:frostbite_spawn_egg": ">= 26.4",
+    "minecraft:music_disc_flurry": ">= 26.4",
+    "minecraft:ice_crystal": ">= 26.4",
+    "minecraft:icicle": ">= 26.4"
   }
 }
