@@ -83,7 +83,7 @@ public abstract class MixinCommandSuggestions {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void clearMessages(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+    private void clearMessages(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (this.viaFabricPlus$cancelTabComplete()) {
             this.commandUsage.clear();
         }
