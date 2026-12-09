@@ -16,7 +16,6 @@
     "core.MixinMinecraft",
     "core.access.MixinExtensionProtocolMetadataStorage",
     "core.access.MixinLocalSampleLogger",
-    "core.connection.MixinClientHandshakePacketListenerImpl",
     "core.connection.MixinConnection",
     "core.connection.MixinConnection_1",
     "core.connection.MixinMinecraft",
