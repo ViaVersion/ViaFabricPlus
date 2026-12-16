@@ -71,6 +71,7 @@
     "features.v1_10.MixinFlowerPotBlock",
     "features.v1_10.MixinGuiGraphicsExtractor",
     "features.v1_10.MixinPlayer",
+    "features.v1_10.MixinTrapDoorBlock",
     "features.v1_11.MixinEnderEyeItem",
     "features.v1_11.MixinFireworkRocketItem",
     "features.v1_11_1.MixinAvatarRenderer",
