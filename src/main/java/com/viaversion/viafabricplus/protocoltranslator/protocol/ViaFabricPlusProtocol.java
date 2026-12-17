@@ -84,6 +84,7 @@ public final class ViaFabricPlusProtocol extends AbstractProtocol<ClientboundPac
         ITEM_TYPES.put(ProtocolVersion.v26_2, ItemTypes.holder1_21_5(VersionedTypes.V26_2));
         ITEM_TYPES.put(ProtocolVersion.v26_3, ItemTypes.holder1_21_5(VersionedTypes.V26_3));
         ITEM_TYPES.put(ProtocolVersion.v26_4, ItemTypes.holder1_21_5(VersionedTypes.V26_4));
+        ITEM_TYPES.put(ProtocolVersion.v26_4_1, ItemTypes.holder1_21_5(VersionedTypes.V26_4));
 
         if (!ITEM_TYPES.containsKey(ProtocolTranslationImpl.NATIVE_VERSION)) {
             throw new IllegalStateException("Missing item type for native version");

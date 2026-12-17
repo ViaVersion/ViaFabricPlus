@@ -1,8 +1,8 @@
 [versions]
-minecraft = "26.4"
+minecraft = "26.4.1"
 fabric-loader = "0.20.1"
-fabric-api = "0.169.4+26.4"
-fabric-loom = "1.19-SNAPSHOT"
+fabric-api = "0.169.5+26.4.1"
+fabric-loom = "1.20-SNAPSHOT"
 
 [libraries]
 minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft" }
@@ -10,8 +10,8 @@ fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-l
 fabric-loader-junit = { module = "net.fabricmc:fabric-loader-junit", version.ref = "fabric-loader" }
 fabric-loom-plugin = { module = "net.fabricmc.fabric-loom:net.fabricmc.fabric-loom.gradle.plugin", version.ref = "fabric-loom" }
 foojay-resolver-convention-plugin = { module = "org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin", version = "1.0.0" }
-viaversion-common = { module = "com.viaversion:viaversion-common", version = "5.13.1-SNAPSHOT" }
-viabackwards-common = { module = "com.viaversion:viabackwards-common", version = "5.13.0" }
+viaversion-common = { module = "com.viaversion:viaversion-common", version = "5.13.2" }
+viabackwards-common = { module = "com.viaversion:viabackwards-common", version = "5.13.2" }
 viaaprilfools-common = { module = "com.viaversion:viaaprilfools-common", version = "4.3.0" }
 vialegacy = { module = "net.raphimc:ViaLegacy", version = "3.1.1-SNAPSHOT" }
 reflect = { module = "net.lenni0451:Reflect", version = "1.6.4" }
