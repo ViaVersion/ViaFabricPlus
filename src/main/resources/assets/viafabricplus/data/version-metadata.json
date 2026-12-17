@@ -428,6 +428,11 @@
     "release_date": "2026-12-08",
     "key": "deep_freeze"
   },
+  "26.4.1": {
+    "icon": "block/packed_ice_bricks",
+    "release_date": "2026-12-17",
+    "key": "deep_freeze"
+  },
   "3D Shareware": {
     "icon": "item/knowledge_book",
     "release_date": "2019-04-01",
