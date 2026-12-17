@@ -33,12 +33,8 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinTrapDoorBlock {
 
     @ModifyReturnValue(method = "useWithoutItem", at = @At("RETURN"))
-    private InteractionResult changeInteractionForIron(final InteractionResult original) {
-        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_10) && original == InteractionResult.PASS) {
-            return InteractionResult.SUCCESS;
-        } else {
-            return original;
-        }
+    private InteractionResult preventPlacement(final InteractionResult original) {
+        return ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_10) && original == InteractionResult.PASS ? InteractionResult.SUCCESS : original;
     }
 
 }
