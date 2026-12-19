@@ -228,5 +228,12 @@
       "major": 104,
       "minor": 0
     }
+  },
+  "26.4.1": {
+    "version": 779,
+    "pack_format": {
+      "major": 104,
+      "minor": 0
+    }
   }
 }
