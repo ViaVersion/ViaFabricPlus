@@ -74,8 +74,6 @@ public abstract class MixinBlockItemPacketRewriter1_20_5 extends ItemRewriter<Cl
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void loadItemMappings(Protocol1_20_3To1_20_5 protocol, CallbackInfo ci) {
-        // Technically, it would be cleaner to split mapping loading into their respective protocols, but that will be impossible
-        // in a clean way, so let's just wait for Via* to load all protocols and then load everything in here.
         this.viaFabricPlus$foodItems_b1_7_3.add("minecraft:apple");
         this.viaFabricPlus$foodItems_b1_7_3.add("minecraft:mushroom_stew");
         this.viaFabricPlus$foodItems_b1_7_3.add("minecraft:bread");
@@ -92,6 +90,8 @@ public abstract class MixinBlockItemPacketRewriter1_20_5 extends ItemRewriter<Cl
         }
 
         Via.getManager().addPostEnableListener(() -> {
+            // Protocols are registered at this point, but the block mappings used by blockId can still be loading.
+            Via.getManager().getProtocolManager().completeMappingDataLoading(Protocol1_20_3To1_20_5.class);
             final JsonObject itemToolComponents = ViaFabricPlusMappingDataLoader.INSTANCE.loadData("item-tool-components.json");
             for (Map.Entry<String, JsonElement> entry : itemToolComponents.entrySet()) {
                 final ProtocolVersion version = ProtocolVersion.getClosest(entry.getKey());
