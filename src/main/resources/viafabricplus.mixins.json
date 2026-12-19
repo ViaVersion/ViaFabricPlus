@@ -7,6 +7,7 @@
   "client": [
     "compat.classic4j.MixinCCAuthenticationResponse",
     "compat.classic4j.MixinEditBox",
+    "compat.fabricapi.MixinClientConfigurationNetworking",
     "compat.fabricapi.MixinClientRegistrySyncHandler",
     "compat.ipnext.MixinAutoRefillHandler_ItemSlotMonitor",
     "compat.lithium.MixinEntity",
