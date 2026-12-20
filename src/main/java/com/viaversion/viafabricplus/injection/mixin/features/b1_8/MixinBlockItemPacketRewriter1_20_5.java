@@ -92,6 +92,8 @@ public abstract class MixinBlockItemPacketRewriter1_20_5 extends ItemRewriter<Cl
         }
 
         Via.getManager().addPostEnableListener(() -> {
+            // Protocols are registered at this point, but the block mappings used by blockId can still be loading.
+            Via.getManager().getProtocolManager().completeMappingDataLoading(Protocol1_20_3To1_20_5.class);
             final JsonObject itemToolComponents = ViaFabricPlusMappingDataLoader.INSTANCE.loadData("item-tool-components.json");
             for (Map.Entry<String, JsonElement> entry : itemToolComponents.entrySet()) {
                 final ProtocolVersion version = ProtocolVersion.getClosest(entry.getKey());
