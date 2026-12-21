@@ -46,11 +46,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinEntityFluidInteraction {
 
     @Unique
-    private Entity viaFabricPlus$waterEntity;
+    private boolean viaFabricPlus$inWater;
 
     @Redirect(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getFluidInteractionBox()Lnet/minecraft/world/phys/AABB;"))
     private AABB useWaterBox1_12_2(Entity instance) {
-        this.viaFabricPlus$waterEntity = instance;
         if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_12_2)) {
             return viaFabricPlus$getWaterBox(instance);
         } else {
@@ -59,11 +58,26 @@ public abstract class MixinEntityFluidInteraction {
     }
 
     // The tracker height can be <= 0 inside the raised 1.12 box, 1.12 only checks for any water block in it
+    @Inject(method = "update", at = @At("RETURN"))
+    private void updateInWater(Entity entity, boolean ignoreCurrent, CallbackInfoReturnable<Boolean> cir) {
+        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_12_2)) {
+            this.viaFabricPlus$inWater = entity.level().getBlockStatesIfLoaded(viaFabricPlus$getWaterBox(entity)).anyMatch(state -> state.getFluidState().is(FluidTags.WATER));
+        }
+    }
+
+    // Like the 1.12 inWater field, this is the state of the last update and not of the current position
     @Inject(method = "isInFluid(Lnet/minecraft/resources/ResourceKey;)Z", at = @At("RETURN"), cancellable = true)
     private void checkWaterDirectly(ResourceKey<Fluid> fluid, CallbackInfoReturnable<Boolean> cir) {
-        if (this.viaFabricPlus$waterEntity != null && fluid == FluidIds.WATER && ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_12_2)) {
-            final AABB box = viaFabricPlus$getWaterBox(this.viaFabricPlus$waterEntity);
-            cir.setReturnValue(this.viaFabricPlus$waterEntity.level().getBlockStatesIfLoaded(box).anyMatch(state -> state.getFluidState().is(FluidTags.WATER)));
+        if (fluid == FluidIds.WATER && ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_12_2)) {
+            cir.setReturnValue(this.viaFabricPlus$inWater);
+        }
+    }
+
+    // Used by LivingEntity#travel to pick the fluid movement, which 1.12 did with the inWater field
+    @Inject(method = "isInFluid()Z", at = @At("RETURN"), cancellable = true)
+    private void checkAnyFluidWithWater(CallbackInfoReturnable<Boolean> cir) {
+        if (this.viaFabricPlus$inWater && ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_12_2)) {
+            cir.setReturnValue(true);
         }
     }
 
