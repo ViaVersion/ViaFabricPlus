@@ -38,8 +38,8 @@
     "core.integration.event.MixinMinecraft",
     "core.integration.sync_tasks.MixinClientCommonPacketListenerImpl",
     "core.performance.MixinServerStatusPinger",
-    "features.b1_5.MixinLivingEntity",
     "features.b1_5.MixinChestMenu",
+    "features.b1_5.MixinLivingEntity",
     "features.b1_7.MixinAbstractContainerMenu",
     "features.b1_7.MixinBowItem",
     "features.b1_7.MixinHud",
@@ -78,8 +78,8 @@
     "features.v1_11_1.MixinAvatarRenderer",
     "features.v1_11_1.MixinEntityPacketRewriter1_12",
     "features.v1_11_1.MixinMinecraft",
-    "features.v1_11_1.screen.MixinCraftingMenu",
     "features.v1_11_1.screen.MixinAbstractFurnaceMenu",
+    "features.v1_11_1.screen.MixinCraftingMenu",
     "features.v1_11_1.screen.MixinInventoryMenu",
     "features.v1_11_1.screen.MixinScreen",
     "features.v1_12_2.MixinBlockPlaceContext",
@@ -466,5 +466,8 @@
   },
   "mixinextras": {
     "minVersion": "0.5.3"
-  }
+  },
+  "mixins": [
+    "features.v26_3.MixinMth"
+  ]
 }
