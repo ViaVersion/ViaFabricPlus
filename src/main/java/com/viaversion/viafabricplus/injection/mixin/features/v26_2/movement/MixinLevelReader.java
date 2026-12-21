@@ -37,11 +37,11 @@ public interface MixinLevelReader {
 
     @Inject(method = "containsAnyLiquid", at = @At("HEAD"), cancellable = true)
     private void excludeMaxEdgeBlocks(AABB box, CallbackInfoReturnable<Boolean> cir) {
-        if (ViaFabricPlus.api().targetVersion().newerThanOrEqualTo(ProtocolVersion.v26_3)) {
+        if (!ViaFabricPlus.api().targetVersion().betweenInclusive(ProtocolVersion.v1_9, ProtocolVersion.v26_2)) {
             return;
         }
 
-        // 26.3 also checks the blocks touching the max faces of the box
+        // <= 1.8 and 26.3 also check the blocks touching the max faces of the box
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = Mth.floor(box.minX); x < Mth.ceil(box.maxX); x++) {
             for (int y = Mth.floor(box.minY); y < Mth.ceil(box.maxY); y++) {
