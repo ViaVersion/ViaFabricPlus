@@ -461,6 +461,7 @@
     "features.v26_3.block.MixinHoneyBlock",
     "features.v26_3.block.MixinMushroomBlock",
     "features.v26_3.block.MixinSmallDripleafBlock",
+    "features.v26_3.entity.MixinMob",
     "features.v26_3.entity.MixinPlayer",
     "features.v26_3.movement.MixinEntity"
   ],
