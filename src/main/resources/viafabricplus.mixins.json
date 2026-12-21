@@ -454,8 +454,10 @@
     "features.v26_2.movement.MixinEntityFluidInteraction",
     "features.v26_2.movement.MixinLevelReader",
     "features.v26_2.network.MixinClientPacketListener",
+    "features.v26_3.MixinClientCommonPacketListenerImpl",
     "features.v26_3.MixinGui",
     "features.v26_3.MixinMinecraft",
+    "features.v26_3.MixinRegistryDataCollector",
     "features.v26_3.movement.MixinEntity"
   ],
   "injectors": {
