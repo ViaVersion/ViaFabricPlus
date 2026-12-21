@@ -21,13 +21,24 @@
 
 package com.viaversion.viafabricplus.injection.mixin.features.v26_3.movement;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.viaversion.viafabricplus.ViaFabricPlus;
+import com.viaversion.viafabricplus.features.v1_21_11.IEntityFluidInteraction;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.animal.happyghast.HappyGhast;
+import net.minecraft.world.entity.monster.Strider;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
@@ -40,6 +51,33 @@ public abstract class MixinEntity {
     private void addFirstTickCheck(CallbackInfoReturnable<Boolean> cir) {
         if (this.firstTick && ViaFabricPlus.api().targetVersion().betweenInclusive(ProtocolVersion.v1_14, ProtocolVersion.v26_3)) {
             cir.setReturnValue(false);
+        }
+    }
+
+    @Inject(method = "move", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;", shift = At.Shift.AFTER))
+    private void addSecondFluidUpdate(MoverType moverType, Vec3 delta, CallbackInfo ci) {
+        final Entity entity = (Entity) (Object) this;
+        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v26_3) && entity.isLocalInstanceAuthoritative() && !entity.isInWater()) {
+            // <= 26.3 updated fluids again after colliding through LivingEntity#checkFallDamage, which these entities overrode without calling super
+            if (!(entity instanceof LivingEntity) || entity instanceof HappyGhast || entity instanceof Strider && entity.isInLava()) {
+                return;
+            }
+
+            if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_11)) {
+                ((IEntityFluidInteraction) entity.fluidInteraction).viaFabricPlus$onlyFlowWater(entity::updateFluidInteraction);
+            } else {
+                entity.updateFluidInteraction();
+            }
+        }
+    }
+
+    @WrapOperation(method = "updateSwimming", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"))
+    private boolean useLastUnderwaterState(Entity instance, TagKey<Fluid> type, Operation<Boolean> original) {
+        // <= 26.3 used isUnderWater, which is the state from the previous fluid update for the local player
+        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v26_3)) {
+            return instance.isUnderWater();
+        } else {
+            return original.call(instance, type);
         }
     }
 
