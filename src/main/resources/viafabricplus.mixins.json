@@ -301,7 +301,6 @@
     "features.v1_21_11.entity.MixinGoat",
     "features.v1_21_11.entity.MixinHorse",
     "features.v1_21_11.entity.MixinHusk",
-    "features.v1_21_11.entity.MixinLivingEntity",
     "features.v1_21_11.entity.MixinMushroomCow",
     "features.v1_21_11.entity.MixinRabbit",
     "features.v1_21_11.entity.MixinSkeletonHorse",
@@ -385,7 +384,6 @@
     "features.v1_8.item.MixinBlockItemPacketRewriter1_21_X",
     "features.v1_8.item.MixinBlockTransformer",
     "features.v1_8.item.MixinEnderpearlItem",
-    "features.v1_8.item.MixinFlintAndSteelItem",
     "features.v1_8.item.MixinItemCooldowns",
     "features.v1_8.item.MixinItemPacketRewriter1_9",
     "features.v1_8.item.MixinItemStack",
@@ -459,6 +457,9 @@
     "features.v26_3.MixinMinecraft",
     "features.v26_3.MixinMth",
     "features.v26_3.MixinMultiPlayerGameMode",
+    "features.v26_3.block.MixinBaseFireBlock",
+    "features.v26_3.block.MixinHoneyBlock",
+    "features.v26_3.entity.MixinPlayer",
     "features.v26_3.movement.MixinEntity"
   ],
   "injectors": {
@@ -469,9 +470,5 @@
   },
   "mixinextras": {
     "minVersion": "0.5.3"
-  },
-  "mixins": [
-    "features.v26_3.block.MixinBaseFireBlock",
-    "features.v26_3.entity.MixinPlayer"
-  ]
+  }
 }

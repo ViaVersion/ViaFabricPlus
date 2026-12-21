@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.FlowerBedBlock;
+import net.minecraft.world.level.block.HoneyBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LadderBlock;
@@ -59,7 +60,7 @@ public final class CollisionShapes {
                 || block instanceof HopperBlock || block instanceof LadderBlock || block instanceof LeavesBlock
                 || block instanceof LilyPadBlock || block instanceof IronBarsBlock || block instanceof PistonBaseBlock
                 || block instanceof PistonHeadBlock || block instanceof SnowLayerBlock || block instanceof WallBlock
-                || block instanceof CropBlock || block instanceof FlowerBedBlock
+                || block instanceof CropBlock || block instanceof FlowerBedBlock || block instanceof HoneyBlock
             ) {
                 for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                     state.initCache();
