@@ -471,6 +471,7 @@
     "minVersion": "0.5.3"
   },
   "mixins": [
+    "features.v26_3.block.MixinBaseFireBlock",
     "features.v26_3.entity.MixinPlayer"
   ]
 }
