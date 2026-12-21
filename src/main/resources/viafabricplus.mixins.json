@@ -465,6 +465,7 @@
     "features.v26_3.entity.MixinMob",
     "features.v26_3.entity.MixinPlayer",
     "features.v26_3.entity.MixinSheep",
+    "features.v26_3.entity.MixinWolf",
     "features.v26_3.movement.MixinEntity"
   ],
   "injectors": {
