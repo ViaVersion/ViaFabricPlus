@@ -468,7 +468,8 @@
     "features.v26_3.entity.MixinWolf",
     "features.v26_3.item.MixinFlintAndSteelItem",
     "features.v26_3.movement.MixinEntity",
-    "features.v26_3.screen.MixinAbstractContainerScreen"
+    "features.v26_3.screen.MixinAbstractContainerScreen",
+    "features.v26_3.screen.MixinCreativeModeInventoryScreen"
   ],
   "injectors": {
     "defaultRequire": 1
