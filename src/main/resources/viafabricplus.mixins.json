@@ -441,6 +441,7 @@
     "features.v26_2.MixinMapRenderer",
     "features.v26_2.MixinMinecraft",
     "features.v26_2.MixinMultiPlayerGameMode",
+    "features.v26_2.MixinPotionItem",
     "features.v26_2.block.MixinCampfireBlock",
     "features.v26_2.block.MixinShelfBlock",
     "features.v26_2.block.MixinSkullBlock",
@@ -456,6 +457,7 @@
     "features.v26_2.network.MixinClientPacketListener",
     "features.v26_3.MixinGui",
     "features.v26_3.MixinMinecraft",
+    "features.v26_3.MixinMth",
     "features.v26_3.movement.MixinEntity"
   ],
   "injectors": {
@@ -466,8 +468,5 @@
   },
   "mixinextras": {
     "minVersion": "0.5.3"
-  },
-  "mixins": [
-    "features.v26_3.MixinMth"
-  ]
+  }
 }
