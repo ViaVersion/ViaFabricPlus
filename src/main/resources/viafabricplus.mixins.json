@@ -458,6 +458,7 @@
     "features.v26_3.MixinGui",
     "features.v26_3.MixinMinecraft",
     "features.v26_3.MixinMth",
+    "features.v26_3.MixinMultiPlayerGameMode",
     "features.v26_3.movement.MixinEntity"
   ],
   "injectors": {
@@ -468,5 +469,8 @@
   },
   "mixinextras": {
     "minVersion": "0.5.3"
-  }
+  },
+  "mixins": [
+    "features.v26_3.entity.MixinPlayer"
+  ]
 }

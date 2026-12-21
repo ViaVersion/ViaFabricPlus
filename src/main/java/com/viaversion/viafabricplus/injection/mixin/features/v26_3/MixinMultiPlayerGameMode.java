@@ -19,25 +19,22 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.viaversion.viafabricplus.injection.mixin.features.v1_8.item;
+package com.viaversion.viafabricplus.injection.mixin.features.v26_3;
 
-import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
-import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.item.FlintAndSteelItem;
-import net.minecraft.world.level.Level;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(FlintAndSteelItem.class)
-public abstract class MixinFlintAndSteelItem {
+@Mixin(MultiPlayerGameMode.class)
+public abstract class MixinMultiPlayerGameMode {
 
-    @WrapWithCondition(method = "useOn", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/world/item/FlintAndSteelItem;playSound(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/sounds/SoundSource;)V"))
-    private boolean disableItemPlaceSounds(Level level, BlockPos pos, SoundSource source) {
-        return ViaFabricPlus.api().targetVersion().newerThan(ProtocolVersion.v1_8);
+    @ModifyExpressionValue(method = "interact", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemCooldowns;isOnCooldown(Lnet/minecraft/world/item/ItemStack;)Z"))
+    private boolean allowInteractionOnCooldown(boolean original) {
+        // <= 26.3 didn't check the held item's cooldown before interacting with entities, see MixinPlayer
+        return original && ViaFabricPlus.api().targetVersion().newerThan(ProtocolVersion.v26_3);
     }
 
 }
