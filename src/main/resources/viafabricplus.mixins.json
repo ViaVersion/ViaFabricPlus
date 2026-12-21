@@ -459,6 +459,7 @@
     "features.v26_3.MixinMultiPlayerGameMode",
     "features.v26_3.block.MixinBaseFireBlock",
     "features.v26_3.block.MixinHoneyBlock",
+    "features.v26_3.block.MixinMushroomBlock",
     "features.v26_3.entity.MixinPlayer",
     "features.v26_3.movement.MixinEntity"
   ],
