@@ -27,6 +27,7 @@ import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -40,18 +41,32 @@ public abstract class MixinMth {
 
     @Inject(method = "sin", at = @At("HEAD"), cancellable = true)
     private static void changeSinScaling(double i, CallbackInfoReturnable<Float> cir) {
-        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_9)) {
+        final ProtocolVersion version = ViaFabricPlus.api().targetVersion();
+        if (version.olderThanOrEqualTo(ProtocolVersion.v1_21_9)) {
             final float index = (float) i; // Convert back as float; the game still passes the same types
             cir.setReturnValue(SIN[(int) (index * 10430.378F) & 65535]);
+        } else if (version.olderThanOrEqualTo(ProtocolVersion.v26_3)) {
+            cir.setReturnValue(viaFabricPlus$lookup(i, 0.0));
         }
     }
 
     @Inject(method = "cos", at = @At("HEAD"), cancellable = true)
     private static void changeCosScaling(double i, CallbackInfoReturnable<Float> cir) {
-        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_9)) {
+        final ProtocolVersion version = ViaFabricPlus.api().targetVersion();
+        if (version.olderThanOrEqualTo(ProtocolVersion.v1_21_9)) {
             final float index = (float) i;
             cir.setReturnValue(SIN[(int) (index * 10430.378F + 16384.0F) & 65535]);
+        } else if (version.olderThanOrEqualTo(ProtocolVersion.v26_3)) {
+            cir.setReturnValue(viaFabricPlus$lookup(i, 16384.0));
         }
+    }
+
+    @Unique
+    private static float viaFabricPlus$lookup(final double angle, final double offset) {
+        // Before 26.4 the cast truncated the signed index after applying the cosine offset.
+        final int index = (int) ((long) (angle * (65536.0 / (2.0 * Math.PI)) + offset) & 65535L);
+        // 26.4 also overwrites the table entry at pi with exact zero.
+        return index == 32768 ? (float) Math.sin(Math.PI) : SIN[index];
     }
 
 }
