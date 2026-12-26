@@ -188,7 +188,6 @@
     "features.v1_16_4.entity.MixinEntity",
     "features.v1_16_4.entity.MixinEntityLookup",
     "features.v1_16_4.entity.MixinSquid",
-    "features.v1_16_4.network.MixinClientCommonPacketListenerImpl",
     "features.v1_16_4.network.MixinServerAddress",
     "features.v1_16_4.network.MixinServerNameResolver",
     "features.v1_17.MixinClientHandshakePacketListenerImpl",

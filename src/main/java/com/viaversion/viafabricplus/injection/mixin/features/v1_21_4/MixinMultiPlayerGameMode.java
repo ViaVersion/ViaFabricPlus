@@ -140,6 +140,16 @@ public abstract class MixinMultiPlayerGameMode {
         // Special case: throw always uses empty stack for verification
         if (type == ContainerInput.THROW) return true;
 
+        // 1.8 (Container#slotClick) only fills the clicked item for pickups and quick moves on a real slot;
+        // negative slots (outside the window) and swap, clone and pick-up-all leave it null, so sending the
+        // cursor/slot stack there makes the server reject the click
+        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_8)) {
+            if (slot < 0) return true;
+            if (type == ContainerInput.SWAP || type == ContainerInput.CLONE || type == ContainerInput.PICKUP_ALL) {
+                return true;
+            }
+        }
+
         // quick move always uses empty stack for verification since 1.12
         if (type == ContainerInput.QUICK_MOVE && ViaFabricPlus.api().targetVersion().newerThan(ProtocolVersion.v1_11_1))
             return true;

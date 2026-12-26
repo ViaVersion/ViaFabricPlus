@@ -28,7 +28,12 @@ import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.protocols.v1_21_11to26_1.packet.ServerboundPackets26_1;
 import com.viaversion.viaversion.protocols.v26_2to26_3.Protocol26_2To26_3;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.CommonListenerCookie;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
@@ -46,7 +51,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ClientPacketListener.class)
-public abstract class MixinClientPacketListener {
+public abstract class MixinClientPacketListener extends ClientCommonPacketListenerImpl {
+
+    @Shadow
+    private ClientLevel level;
+
+    protected MixinClientPacketListener(final Minecraft minecraft, final Connection connection, final CommonListenerCookie cookie) {
+        super(minecraft, connection, cookie);
+    }
 
     @Shadow
     public abstract Connection getConnection();
@@ -93,7 +105,15 @@ public abstract class MixinClientPacketListener {
 
     @Inject(method = "hasClientLoaded", at = @At("HEAD"), cancellable = true)
     private void alwaysLoadPlayer(CallbackInfoReturnable<Boolean> cir) {
-        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_21_2)) {
+        final ProtocolVersion targetVersion = ViaFabricPlus.api().targetVersion();
+        if (targetVersion.olderThanOrEqualTo(ProtocolVersion.v1_8)) {
+            // Vanilla 1.8 (ClientPlayerEntity#onUpdate -> World#isBlockLoaded) does not tick the player or send any
+            // movement packets while the chunk at the player's position is not loaded yet. Forcing hasClientLoaded to
+            // true made the client tick and fall through unloaded chunks right after joining, which the 1.8 server
+            // answers with repeated re-teleports (see also the 1.8 teleport confirmation flag).
+            final LocalPlayer player = this.minecraft.player;
+            cir.setReturnValue(player == null || this.level == null || this.level.isLoaded(player.blockPosition()));
+        } else if (targetVersion.olderThanOrEqualTo(ProtocolVersion.v1_21_2)) {
             cir.setReturnValue(true);
         }
     }
