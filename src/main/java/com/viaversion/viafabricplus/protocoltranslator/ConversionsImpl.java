@@ -78,10 +78,13 @@ public final class ConversionsImpl implements Conversions {
         try {
             final Protocol<?, ?, ?, ?> sourceProtocol = connection.getProtocolInfo().getPipeline().reversedPipes().stream().filter(p -> !p.isBaseProtocol()).findFirst().orElseThrow();
             final PacketWrapper containerSetSlot = PacketWrapper.create(sourceProtocol.getPacketTypesProvider().unmappedClientboundType(State.PLAY, ClientboundPackets1_12_1.CONTAINER_SET_SLOT.getName()), connection);
-            if (sourceVersion.newerThanOrEqualTo(ProtocolVersion.v1_8)) {
-                containerSetSlot.write(Types.UNSIGNED_BYTE, (short) 0); // window id
+            if (sourceVersion.newerThanOrEqualTo(ProtocolVersion.v1_21_2)) {
+                containerSetSlot.write(Types.VAR_INT, 0); // window id
             } else {
                 containerSetSlot.write(Types.BYTE, (byte) 0); // window id
+            }
+            if (sourceVersion.newerThanOrEqualTo(ProtocolVersion.v1_17_1)) {
+                containerSetSlot.write(Types.VAR_INT, 0); // revision
             }
             containerSetSlot.write(Types.SHORT, (short) 0); // slot
             containerSetSlot.write(ViaFabricPlusProtocol.INSTANCE.getClientboundItemType(sourceVersion), item != null ? item.copy() : null); // item
