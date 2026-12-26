@@ -134,18 +134,11 @@ public abstract class MixinMultiPlayerGameMode {
 
     @Unique
     private boolean viaFabricPlus$shouldBeEmpty(final ContainerInput type, final int slot) {
-        // quick craft always uses empty stack for verification
-        if (type == ContainerInput.QUICK_CRAFT) return true;
-
-        // Special case: throw always uses empty stack for verification
-        if (type == ContainerInput.THROW) return true;
+        // only pickup and quick move on real slots use the clicked item for verification, everything else uses empty stack
+        if (slot < 0 || (type != ContainerInput.PICKUP && type != ContainerInput.QUICK_MOVE)) return true;
 
         // quick move always uses empty stack for verification since 1.12
-        if (type == ContainerInput.QUICK_MOVE && ViaFabricPlus.api().targetVersion().newerThan(ProtocolVersion.v1_11_1))
-            return true;
-
-        // pickup with slot -999 (outside window) to throw items always uses empty stack for verification
-        return type == ContainerInput.PICKUP && slot == -999;
+        return type == ContainerInput.QUICK_MOVE && ViaFabricPlus.api().targetVersion().newerThan(ProtocolVersion.v1_11_1);
     }
 
 }
