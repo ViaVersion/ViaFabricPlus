@@ -31,6 +31,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.sdl.SDL_Event;
+import org.lwjgl.sdl.SDL_MouseWheelEvent;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -53,7 +54,7 @@ public abstract class MixinSDLEventHandler implements ISDLEventHandler {
     @Unique
     private final Queue<Runnable> viaFabricPlus$pendingScreenEvents = new ConcurrentLinkedQueue<>();
 
-    @Redirect(method = {"handleTextInputEvent", "handleMouseButtonEvent", "handleMouseWheelEvent"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;execute(Ljava/lang/Runnable;)V"))
+    @Redirect(method = {"handleTextInputEvent", "handleMouseButtonEvent"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;execute(Ljava/lang/Runnable;)V"))
     private void storeEvent(Minecraft instance, Runnable runnable) {
         if (this.viaFabricPlus$shouldStoreEvent()) {
             this.viaFabricPlus$pendingScreenEvents.offer(runnable);
@@ -67,6 +68,17 @@ public abstract class MixinSDLEventHandler implements ISDLEventHandler {
         if (this.viaFabricPlus$shouldStoreEvent()) {
             final long handle = getWindowHandle(event);
             this.viaFabricPlus$pendingScreenEvents.offer(() -> this.minecraft.keyboardHandler.keyPress(handle, action, key));
+        } else {
+            instance.execute(runnable);
+        }
+    }
+
+    @Redirect(method = "handleMouseWheelEvent", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;execute(Ljava/lang/Runnable;)V"))
+    private void storeMouseWheelEvent(Minecraft instance, Runnable runnable, @Local SDL_MouseWheelEvent wheel, @Local long handle) {
+        if (this.viaFabricPlus$shouldStoreEvent()) {
+            final float x = wheel.x();
+            final float y = wheel.y();
+            this.viaFabricPlus$pendingScreenEvents.offer(() -> this.minecraft.mouseHandler.onScroll(handle, x, y));
         } else {
             instance.execute(runnable);
         }
