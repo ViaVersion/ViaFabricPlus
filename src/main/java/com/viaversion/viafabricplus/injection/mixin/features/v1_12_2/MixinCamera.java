@@ -42,10 +42,10 @@ public abstract class MixinCamera {
     @Shadow
     private Entity entity;
 
-    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/EnvironmentAttributeProbe;tick(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;)V", shift = At.Shift.BEFORE))
+    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/EnvironmentAttributeProbe;tick(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;)V"))
     private void sneakInstantly(CallbackInfo ci) {
         if (ViaFabricPlusImpl.impl().visuals().sneakInstantly().isActive()) {
-            eyeHeight = eyeHeightOld = entity.getEyeHeight();
+            this.eyeHeight = this.eyeHeightOld = this.entity.getEyeHeight();
         }
     }
 
