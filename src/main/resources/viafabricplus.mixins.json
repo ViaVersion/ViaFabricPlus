@@ -356,6 +356,7 @@
     "features.v1_5_2.MixinLocalPlayer",
     "features.v1_6_4.MixinEntityPacketRewriter1_20_5",
     "features.v1_7_6.MixinCarpetBlock",
+    "features.v1_7_6.MixinFirstPersonHandsAndItemsRenderer",
     "features.v1_7_6.MixinLivingEntity",
     "features.v1_7_6.MixinMinecraft",
     "features.v1_7_6.MixinPlayer",
