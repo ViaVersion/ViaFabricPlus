@@ -27,6 +27,7 @@ import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import com.viaversion.viaversion.libs.gson.JsonObject;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -48,7 +49,7 @@ public final class EntityDimensionDiff {
             }
 
             final JsonObject versions = dimensionDiff.getAsJsonObject(entity);
-            final Map<ProtocolVersion, EntityDimensions> dimensionMap = new HashMap<>();
+            final Map<ProtocolVersion, EntityDimensions> dimensionMap = new TreeMap<>();
             for (final String version : versions.keySet()) {
                 final ProtocolVersion protocolVersion = ProtocolVersion.getClosest(version);
                 if (protocolVersion == null) {

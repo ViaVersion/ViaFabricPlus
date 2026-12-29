@@ -28,13 +28,15 @@ import com.viaversion.viaversion.libs.gson.JsonElement;
 import com.viaversion.viaversion.libs.gson.JsonObject;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 
 public final class ViaFabricPlusMappingDataLoader extends MappingDataLoader {
 
     public static final Map<String, Material> MATERIALS = new HashMap<>();
-    public static final Map<String, Map<ProtocolVersion, String>> BLOCK_MATERIALS = new HashMap<>();
+    public static final Map<String, NavigableMap<ProtocolVersion, String>> BLOCK_MATERIALS = new HashMap<>();
 
     public static final ViaFabricPlusMappingDataLoader INSTANCE = new ViaFabricPlusMappingDataLoader();
 
@@ -54,7 +56,7 @@ public final class ViaFabricPlusMappingDataLoader extends MappingDataLoader {
             ));
         }
         for (Map.Entry<String, JsonElement> blockEntry : materialsData.getAsJsonObject("blocks").entrySet()) {
-            final Map<ProtocolVersion, String> blockMaterials = new HashMap<>();
+            final NavigableMap<ProtocolVersion, String> blockMaterials = new TreeMap<>();
             for (Map.Entry<String, JsonElement> entry : blockEntry.getValue().getAsJsonObject().entrySet()) {
                 final ProtocolVersion version = ProtocolVersion.getClosest(entry.getKey());
                 if (version == null) {
@@ -75,17 +77,13 @@ public final class ViaFabricPlusMappingDataLoader extends MappingDataLoader {
             version = ProtocolVersion.v1_19_4;
         }
 
-        final Map<ProtocolVersion, String> materials = BLOCK_MATERIALS.get(BuiltInRegistries.BLOCK.getKey(block).toString());
+        final NavigableMap<ProtocolVersion, String> materials = BLOCK_MATERIALS.get(BuiltInRegistries.BLOCK.getKey(block).toString());
         if (materials == null) {
             return null;
         }
 
-        for (Map.Entry<ProtocolVersion, String> materialEntry : materials.entrySet()) {
-            if (version.olderThanOrEqualTo(materialEntry.getKey())) {
-                return materialEntry.getValue();
-            }
-        }
-        return null;
+        final Map.Entry<ProtocolVersion, String> material = materials.ceilingEntry(version);
+        return material != null ? material.getValue() : null;
     }
 
     public record Material(boolean blocksMovement, boolean burnable, boolean liquid, boolean blocksLight,
