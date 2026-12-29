@@ -25,14 +25,15 @@ import com.viaversion.nbt.tag.CompoundTag;
 import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.minecraft.chunks.Chunk;
-import com.viaversion.viaversion.api.minecraft.chunks.ChunkSection;
 import com.viaversion.viaversion.api.protocol.remapper.PacketHandler;
 import com.viaversion.viaversion.api.protocol.remapper.PacketHandlers;
 import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.api.type.types.chunk.ChunkType1_17;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.List;
+import net.minecraft.util.Mth;
 import net.raphimc.vialegacy.api.LegacyProtocolVersion;
 import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.model.ClassicLevel;
 import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.provider.ClassicWorldHeightProvider;
@@ -83,9 +84,7 @@ public final class WorldHeightSupport {
 
                 final ClassicWorldHeightProvider heightProvider = Via.getManager().getProviders().get(ClassicWorldHeightProvider.class);
                 if (chunk.getSections().length < heightProvider.getMaxChunkSectionCount(wrapper.user())) { // Increase available sections to match new world height
-                    final ChunkSection[] newArray = new ChunkSection[heightProvider.getMaxChunkSectionCount(wrapper.user())];
-                    System.arraycopy(chunk.getSections(), 0, newArray, 0, chunk.getSections().length);
-                    chunk.setSections(newArray);
+                    chunk.setSections(Arrays.copyOf(chunk.getSections(), heightProvider.getMaxChunkSectionCount(wrapper.user())));
                 }
 
                 final BitSet chunkMask = new BitSet();
@@ -94,8 +93,7 @@ public final class WorldHeightSupport {
                 }
                 chunk.setChunkMask(chunkMask);
 
-                final int[] newBiomeData = new int[chunk.getSections().length * 4 * 4 * 4];
-                System.arraycopy(chunk.getBiomeData(), 0, newBiomeData, 0, chunk.getBiomeData().length);
+                final int[] newBiomeData = Arrays.copyOf(chunk.getBiomeData(), chunk.getSections().length * 4 * 4 * 4);
                 for (int i = 64; i < chunk.getSections().length * 4; i++) { // copy top layer of old biome data all the way to max world height
                     System.arraycopy(chunk.getBiomeData(), chunk.getBiomeData().length - 16, newBiomeData, i * 16, 16);
                 }
@@ -122,11 +120,7 @@ public final class WorldHeightSupport {
                     final ClassicLevel level = wrapper.user().get(ClassicLevelStorage.class).getClassicLevel();
                     final ClassicWorldHeightProvider heightProvider = Via.getManager().getProviders().get(ClassicWorldHeightProvider.class);
 
-                    int sectionYCount = level.getSizeY() >> 4;
-                    if (level.getSizeY() % 16 != 0) sectionYCount++;
-                    if (sectionYCount > heightProvider.getMaxChunkSectionCount(wrapper.user())) {
-                        sectionYCount = heightProvider.getMaxChunkSectionCount(wrapper.user());
-                    }
+                    final int sectionYCount = Math.min(Mth.positiveCeilDiv(level.getSizeY(), 16), heightProvider.getMaxChunkSectionCount(wrapper.user()));
 
                     final List<byte[]> lightArrays = new ArrayList<>();
                     while (wrapper.isReadable(Types.BYTE_ARRAY_PRIMITIVE, 0)) {
@@ -137,7 +131,6 @@ public final class WorldHeightSupport {
                     int blockLightCount = sectionYCount;
                     if (lightArrays.size() == 16 + 2) {
                         blockLightCount = 0;
-                    } else if (lightArrays.size() == 16 + sectionYCount + 2) {
                     } else if (lightArrays.size() == sectionYCount + sectionYCount + 2) {
                         skyLightCount = sectionYCount;
                     }

@@ -90,8 +90,8 @@ public abstract class MixinItemPacketRewriter1_9 extends ItemRewriter<Clientboun
         }
 
         final String identifier = viaFabricPlus$itemIdentifiers.get(item.identifier());
-        if (identifier != null && viaFabricPlus$itemAttributes.containsKey(identifier)) {
-            final Map<String, Pair<String, AttributeModifiers1_20_5.ModifierData>> attributes = viaFabricPlus$itemAttributes.get(identifier);
+        final Map<String, Pair<String, AttributeModifiers1_20_5.ModifierData>> attributes = viaFabricPlus$itemAttributes.get(identifier);
+        if (attributes != null) {
             final CompoundTag attributeFixTag = new CompoundTag();
             CompoundTag tag = item.tag();
             if (tag == null) {

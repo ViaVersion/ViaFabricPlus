@@ -21,6 +21,7 @@
 
 package com.viaversion.viafabricplus.injection.mixin.features.v1_12_2;
 
+import com.google.common.collect.Lists;
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.minecraft.network.chat.Component;
@@ -61,8 +62,7 @@ public abstract class MixinPlayerTeam {
 
     @Unique
     private Style viaFabricPlus$getLastStyle(final Component text) {
-        for (int i = text.getSiblings().size() - 1; i >= 0; i--) {
-            final Component sibling = text.getSiblings().get(i);
+        for (final Component sibling : Lists.reverse(text.getSiblings())) {
             if (sibling.getStyle() != Style.EMPTY) {
                 return sibling.getStyle();
             }

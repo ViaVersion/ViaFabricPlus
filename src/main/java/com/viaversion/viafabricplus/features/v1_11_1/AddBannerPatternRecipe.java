@@ -32,7 +32,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
@@ -49,8 +48,7 @@ public final class AddBannerPatternRecipe extends CustomRecipe {
     @Override
     public boolean matches(CraftingInput input, @NonNull Level world) {
         boolean foundBanner = false;
-        for (int i = 0; i < input.size(); i++) {
-            ItemStack stack = input.getItem(i);
+        for (ItemStack stack : input.items()) {
             if (stack.getItem() instanceof BannerItem) {
                 if (foundBanner)
                     return false;
@@ -66,11 +64,9 @@ public final class AddBannerPatternRecipe extends CustomRecipe {
     public @NonNull ItemStack assemble(CraftingInput input) {
         ItemStack result = ItemStack.EMPTY;
 
-        for (int i = 0; i < input.size(); i++) {
-            ItemStack stack = input.getItem(i);
-            if (!stack.isEmpty() && stack.getItem() instanceof BannerItem) {
-                result = stack.copy();
-                result.setCount(1);
+        for (ItemStack stack : input.items()) {
+            if (stack.getItem() instanceof BannerItem) {
+                result = stack.copyWithCount(1);
                 break;
             }
         }
@@ -79,19 +75,14 @@ public final class AddBannerPatternRecipe extends CustomRecipe {
         if (pattern != null) {
             final Holder.Reference<BannerPattern> patternKey = Minecraft.getInstance().getConnection().registryAccess().lookupOrThrow(Registries.BANNER_PATTERN).getOrThrow(pattern.getKey());
             DyeColor color = ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_12_2) ? DyeColor.BLACK : DyeColor.WHITE;
-            for (int i = 0; i < input.size(); i++) {
-                ItemStack item = input.getItem(i);
-                if (item.get(DataComponents.DYE) != null) {
-                    color = item.get(DataComponents.DYE);
-                }
+            for (ItemStack item : input.items()) {
+                color = item.getOrDefault(DataComponents.DYE, color);
             }
 
-            final BannerPatternLayers.Builder patternsBuilder = new BannerPatternLayers.Builder();
-            if (result.has(DataComponents.BANNER_PATTERNS)) {
-                patternsBuilder.addAll(result.get(DataComponents.BANNER_PATTERNS));
-            }
-            patternsBuilder.add(new BannerPatternLayers.Layer(patternKey, color));
-            result.set(DataComponents.BANNER_PATTERNS, patternsBuilder.build());
+            result.set(DataComponents.BANNER_PATTERNS, new BannerPatternLayers.Builder()
+                .addAll(result.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY))
+                .add(patternKey, color)
+                .build());
         }
 
         return result;
@@ -104,72 +95,60 @@ public final class AddBannerPatternRecipe extends CustomRecipe {
 
     private static BannerPattern_1_13_2 getBannerPattern(CraftingInput input) {
         for (BannerPattern_1_13_2 pattern : BannerPattern_1_13_2.values()) {
-            if (!pattern.isCraftable())
-                continue;
-
-            boolean matches = true;
-            if (pattern.hasBaseStack()) {
-                boolean foundBaseItem = false;
-                boolean foundDye = false;
-                for (int i = 0; i < input.size(); i++) {
-                    ItemStack stack = input.getItem(i);
-                    if (!stack.isEmpty() && !(stack.getItem() instanceof BannerItem)) {
-                        if (stack.getItem() instanceof DyeItem) {
-                            if (foundDye) {
-                                matches = false;
-                                break;
-                            }
-                            foundDye = true;
-                        } else {
-                            if (foundBaseItem || !ItemStack.isSameItem(stack, pattern.getBaseStack())) {
-                                matches = false;
-                                break;
-                            }
-                            foundBaseItem = true;
-                        }
-                    }
-                }
-                if (!foundBaseItem || (!foundDye && ViaFabricPlus.api().targetVersion().newerThan(ProtocolVersion.v1_10)))
-                    matches = false;
-            } else if (input.size() == pattern.getRecipePattern().length * pattern.getRecipePattern()[0].length()) {
-                DyeColor patternColor = null;
-                for (int i = 0; i < input.size(); i++) {
-                    int row = i / 3;
-                    int col = i % 3;
-                    ItemStack stack = input.getItem(i);
-                    Item item = stack.getItem();
-                    if (!stack.isEmpty() && !(item instanceof BannerItem)) {
-                        DyeColor color = stack.get(DataComponents.DYE);
-                        if (color == null) {
-                            matches = false;
-                            break;
-                        }
-
-                        if (patternColor != null && color != patternColor) {
-                            matches = false;
-                            break;
-                        }
-
-                        if (pattern.getRecipePattern()[row].charAt(col) == ' ') {
-                            matches = false;
-                            break;
-                        }
-
-                        patternColor = color;
-                    } else if (pattern.getRecipePattern()[row].charAt(col) != ' ') {
-                        matches = false;
-                        break;
-                    }
-                }
-            } else {
-                matches = false;
-            }
-
-            if (matches)
+            if (pattern.isCraftable() && matches(input, pattern)) {
                 return pattern;
+            }
         }
 
         return null;
+    }
+
+    private static boolean matches(CraftingInput input, BannerPattern_1_13_2 pattern) {
+        if (pattern.hasBaseStack()) {
+            boolean foundBaseItem = false;
+            boolean foundDye = false;
+            for (ItemStack stack : input.items()) {
+                if (stack.isEmpty() || stack.getItem() instanceof BannerItem) {
+                    continue;
+                }
+
+                if (stack.getItem() instanceof DyeItem) {
+                    if (foundDye) {
+                        return false;
+                    }
+                    foundDye = true;
+                } else {
+                    if (foundBaseItem || !ItemStack.isSameItem(stack, pattern.getBaseStack())) {
+                        return false;
+                    }
+                    foundBaseItem = true;
+                }
+            }
+            return foundBaseItem && (foundDye || ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_10));
+        }
+
+        if (input.size() != pattern.getRecipePattern().length * pattern.getRecipePattern()[0].length()) {
+            return false;
+        }
+
+        DyeColor patternColor = null;
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack stack = input.getItem(i);
+            boolean expectsDye = pattern.getRecipePattern()[i / 3].charAt(i % 3) != ' ';
+            if (stack.isEmpty() || stack.getItem() instanceof BannerItem) {
+                if (expectsDye) {
+                    return false;
+                }
+                continue;
+            }
+
+            DyeColor color = stack.get(DataComponents.DYE);
+            if (!expectsDye || color == null || (patternColor != null && color != patternColor)) {
+                return false;
+            }
+            patternColor = color;
+        }
+        return true;
     }
 
 }

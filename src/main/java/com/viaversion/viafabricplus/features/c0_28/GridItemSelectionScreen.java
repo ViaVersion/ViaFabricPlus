@@ -21,6 +21,7 @@
 
 package com.viaversion.viafabricplus.features.c0_28;
 
+import com.google.common.collect.Lists;
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,11 +32,11 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
 
 @SuppressWarnings("DataFlowIssue")
 public final class GridItemSelectionScreen extends Screen {
@@ -47,9 +48,9 @@ public final class GridItemSelectionScreen extends Screen {
     private static final int WOOL_PANEL_COLUMNS = 7;
     private static final List<Item> WOOL_COLORS = Items.WOOL.asList();
 
-    public Item[][] itemGrid = null;
+    public List<List<Item>> itemGrid = null;
     public ItemStack selectedItem = null;
-    private List<Item> availableWoolColors = List.of();
+    private List<List<Item>> woolGrid = List.of();
     private boolean woolSelectionMode = false;
     private Item selectedWoolColor = null;
 
@@ -62,7 +63,7 @@ public final class GridItemSelectionScreen extends Screen {
         woolSelectionMode = false;
         selectedWoolColor = null;
         // Not cached with the grid since CPE CustomBlocks support differs per server, not per version
-        availableWoolColors = WOOL_COLORS.stream().filter(ViaFabricPlus.api().limitations()::itemExistsInConnection).toList();
+        woolGrid = Lists.partition(WOOL_COLORS.stream().filter(ViaFabricPlus.api().limitations()::itemExistsInConnection).toList(), WOOL_PANEL_COLUMNS);
         if (itemGrid != null) {
             return;
         }
@@ -80,17 +81,7 @@ public final class GridItemSelectionScreen extends Screen {
             }
         }
 
-        itemGrid = new Item[Mth.ceil(allowedItems.size() / (double) MAX_ROW_DIVIDER)][MAX_ROW_DIVIDER];
-        int x = 0;
-        int y = 0;
-        for (Item allowedItem : allowedItems) {
-            itemGrid[y][x] = allowedItem;
-            x++;
-            if (x == MAX_ROW_DIVIDER) {
-                x = 0;
-                y++;
-            }
-        }
+        itemGrid = Lists.partition(allowedItems, MAX_ROW_DIVIDER);
     }
 
     @Override
@@ -154,32 +145,16 @@ public final class GridItemSelectionScreen extends Screen {
         final int halfHeight = this.height / 2;
 
         final int boxWidth = ITEM_XY_BOX_DIMENSION_CLASSIC * MAX_ROW_DIVIDER + SIDE_OFFSET * 2;
-        final int boxHeight = ITEM_XY_BOX_DIMENSION_CLASSIC * itemGrid.length + SIDE_OFFSET * 2 + SIDE_OFFSET;
+        final int boxHeight = ITEM_XY_BOX_DIMENSION_CLASSIC * itemGrid.size() + SIDE_OFFSET * 2 + SIDE_OFFSET;
 
         final int renderX = halfWidth - boxWidth / 2;
         final int renderY = halfHeight - boxHeight / 2;
 
         context.fill(renderX, renderY, renderX + boxWidth, renderY + boxHeight, Integer.MIN_VALUE);
         context.centeredText(font, "Select block", renderX + boxWidth / 2, renderY + SIDE_OFFSET, -1);
-        selectedItem = null;
 
-        int y = SIDE_OFFSET + SIDE_OFFSET;
-        for (Item[] items : itemGrid) {
-            int x = SIDE_OFFSET;
-            for (Item item : items) {
-                if (item == null) {
-                    continue;
-                }
-
-                if (mouseX > renderX + x && mouseY > renderY + y && mouseX < renderX + x + ITEM_XY_BOX_DIMENSION_CLASSIC && mouseY < renderY + y + ITEM_XY_BOX_DIMENSION_CLASSIC) {
-                    context.fill(renderX + x, renderY + y, renderX + x + ITEM_XY_BOX_DIMENSION_CLASSIC, renderY + y + ITEM_XY_BOX_DIMENSION_CLASSIC, Integer.MAX_VALUE);
-                    selectedItem = item.getDefaultInstance();
-                }
-                context.item(item.getDefaultInstance(), renderX + x + ITEM_XY_BOX_DIMENSION_MODERN / 4, renderY + y + ITEM_XY_BOX_DIMENSION_MODERN / 4);
-                x += ITEM_XY_BOX_DIMENSION_CLASSIC;
-            }
-            y += ITEM_XY_BOX_DIMENSION_CLASSIC;
-        }
+        final Item hoveredItem = renderItems(context, itemGrid, renderX, renderY, mouseX, mouseY);
+        selectedItem = hoveredItem != null ? hoveredItem.getDefaultInstance() : null;
     }
 
     private void renderWoolColors(final GuiGraphicsExtractor context, final int mouseX, final int mouseY) {
@@ -190,28 +165,26 @@ public final class GridItemSelectionScreen extends Screen {
 
         context.fill(renderX, renderY, renderX + boxWidth, renderY + boxHeight, Integer.MIN_VALUE);
         context.centeredText(font, "Select wool color", renderX + boxWidth / 2, renderY + SIDE_OFFSET, -1);
-        selectedWoolColor = null;
 
-        int woolIndex = 0;
-        int y = SIDE_OFFSET + SIDE_OFFSET;
-        for (int row = 0; row < Mth.ceil(availableWoolColors.size() / (double) WOOL_PANEL_COLUMNS); row++) {
-            int x = SIDE_OFFSET;
-            for (int column = 0; column < WOOL_PANEL_COLUMNS; column++) {
-                if (woolIndex >= availableWoolColors.size()) {
-                    break;
-                }
+        selectedWoolColor = renderItems(context, woolGrid, renderX, renderY, mouseX, mouseY);
+    }
 
-                final Item item = availableWoolColors.get(woolIndex);
-                if (mouseX > renderX + x && mouseY > renderY + y && mouseX < renderX + x + ITEM_XY_BOX_DIMENSION_CLASSIC && mouseY < renderY + y + ITEM_XY_BOX_DIMENSION_CLASSIC) {
-                    context.fill(renderX + x, renderY + y, renderX + x + ITEM_XY_BOX_DIMENSION_CLASSIC, renderY + y + ITEM_XY_BOX_DIMENSION_CLASSIC, Integer.MAX_VALUE);
-                    selectedWoolColor = item;
+    private @Nullable Item renderItems(final GuiGraphicsExtractor context, final List<List<Item>> grid, final int renderX, final int renderY, final int mouseX, final int mouseY) {
+        Item hoveredItem = null;
+        int y = renderY + SIDE_OFFSET + SIDE_OFFSET;
+        for (final List<Item> items : grid) {
+            int x = renderX + SIDE_OFFSET;
+            for (final Item item : items) {
+                if (mouseX > x && mouseY > y && mouseX < x + ITEM_XY_BOX_DIMENSION_CLASSIC && mouseY < y + ITEM_XY_BOX_DIMENSION_CLASSIC) {
+                    context.fill(x, y, x + ITEM_XY_BOX_DIMENSION_CLASSIC, y + ITEM_XY_BOX_DIMENSION_CLASSIC, Integer.MAX_VALUE);
+                    hoveredItem = item;
                 }
-                context.item(item.getDefaultInstance(), renderX + x + ITEM_XY_BOX_DIMENSION_MODERN / 4, renderY + y + ITEM_XY_BOX_DIMENSION_MODERN / 4);
+                context.item(item.getDefaultInstance(), x + ITEM_XY_BOX_DIMENSION_MODERN / 4, y + ITEM_XY_BOX_DIMENSION_MODERN / 4);
                 x += ITEM_XY_BOX_DIMENSION_CLASSIC;
-                woolIndex++;
             }
             y += ITEM_XY_BOX_DIMENSION_CLASSIC;
         }
+        return hoveredItem;
     }
 
     private void selectItem(final Item item) {
@@ -229,7 +202,7 @@ public final class GridItemSelectionScreen extends Screen {
     }
 
     private int getWoolPanelHeight() {
-        return ITEM_XY_BOX_DIMENSION_CLASSIC * Mth.ceil(availableWoolColors.size() / (double) WOOL_PANEL_COLUMNS) + SIDE_OFFSET * 2 + SIDE_OFFSET;
+        return ITEM_XY_BOX_DIMENSION_CLASSIC * woolGrid.size() + SIDE_OFFSET * 2 + SIDE_OFFSET;
     }
 
     private int getWoolPanelX() {

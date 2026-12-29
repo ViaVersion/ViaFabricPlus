@@ -49,8 +49,7 @@ public final class EnumListEntry<T extends EnumSetting.EnumValue> extends VFPLis
     @Override
     public void mappedMouseClicked() {
         final T[] values = this.value.values();
-        final int currentIndex = Arrays.asList(values).indexOf(this.value.value());
-        this.value.setValue(currentIndex + 1 == values.length ? values[0] : values[currentIndex + 1]);
+        this.value.setValue(values[(Arrays.asList(values).indexOf(this.value.value()) + 1) % values.length]);
     }
 
     @Override

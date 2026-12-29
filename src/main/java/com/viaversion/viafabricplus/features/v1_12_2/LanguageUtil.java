@@ -33,11 +33,7 @@ public final class LanguageUtil {
 
         for (String value : translations.values()) {
             totalCharacters += value.length();
-            for (int i = 0; i < value.length(); ++i) {
-                if (value.charAt(i) >= NON_ASCII_THRESHOLD) {
-                    nonAsciiCharacters++;
-                }
-            }
+            nonAsciiCharacters += (int) value.chars().filter(c -> c >= NON_ASCII_THRESHOLD).count();
         }
 
         return (float) nonAsciiCharacters / totalCharacters > 0.1;

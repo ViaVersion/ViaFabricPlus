@@ -23,9 +23,7 @@ package com.viaversion.viafabricplus.injection.mixin.features.v1_7_6.screen;
 
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.EnumSet;
 import net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen;
 import net.raphimc.vialegacy.api.LegacyProtocolVersion;
 import org.objectweb.asm.Opcodes;
@@ -61,7 +59,7 @@ public abstract class MixinGameModeSwitcherScreen {
     @Inject(method = "<init>", at = @At("RETURN"))
     private void fixUIWidth(CallbackInfo ci) {
         if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_7_6)) {
-            final List<GameModeSwitcherScreen.GameModeIcon> selections = new ArrayList<>(Arrays.stream(GameModeSwitcherScreen.GameModeIcon.values()).toList());
+            final EnumSet<GameModeSwitcherScreen.GameModeIcon> selections = EnumSet.allOf(GameModeSwitcherScreen.GameModeIcon.class);
 
             selections.remove(GameModeSwitcherScreen.GameModeIcon.SPECTATOR);
             if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(LegacyProtocolVersion.r1_2_4tor1_2_5)) {

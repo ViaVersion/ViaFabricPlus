@@ -43,10 +43,7 @@ public final class EntityDimensionDiff {
         // to reduce the need of manual mixing into each entity
         final JsonObject dimensionDiff = ViaFabricPlusMappingDataLoader.INSTANCE.loadData("entity-dimensions.json");
         for (final String entity : dimensionDiff.keySet()) {
-            final EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(entity)).orElse(null);
-            if (entityType == null) {
-                throw new IllegalStateException("Unknown entity: " + entity);
-            }
+            final EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(entity)).orElseThrow(() -> new IllegalStateException("Unknown entity: " + entity));
 
             final JsonObject versions = dimensionDiff.getAsJsonObject(entity);
             final Map<ProtocolVersion, EntityDimensions> dimensionMap = new TreeMap<>();

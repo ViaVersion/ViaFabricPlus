@@ -28,7 +28,6 @@ import com.viaversion.viafabricplus.injection.access.v1_7_6.IPlayerTabOverlay;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -59,10 +58,10 @@ public abstract class MixinPlayerTabOverlay implements IPlayerTabOverlay {
     @Inject(method = "getPlayerInfos", at = @At("HEAD"), cancellable = true)
     private void collectPlayerEntries(CallbackInfoReturnable<List<PlayerInfo>> result) {
         if (ViaFabricPlusImpl.impl().visuals().enableLegacyTablist().isActive()) {
-            result.setReturnValue(this.minecraft.player.connection.getListedOnlinePlayers().stream()
+            result.setReturnValue(viaFabricPlus$transpose(this.minecraft.player.connection.getListedOnlinePlayers().stream()
                 .sorted(viaFabricPlus$FIFO_COMPARATOR)
                 .limit(viaFabricPlus$maxSlots)
-                .collect(Collectors.collectingAndThen(Collectors.toList(), this::viaFabricPlus$transpose)));
+                .toList()));
         } else {
             viaFabricPlus$hideSkins = false;
         }
@@ -80,24 +79,21 @@ public abstract class MixinPlayerTabOverlay implements IPlayerTabOverlay {
 
     @Unique
     private List<PlayerInfo> viaFabricPlus$transpose(final List<PlayerInfo> list) {
+        viaFabricPlus$hideSkins = list.stream().noneMatch(e -> e.getProfile().properties().containsKey("textures"));
+
         // Only bother transposing if we know the list is full
         if (list.size() != viaFabricPlus$maxSlots) {
-            viaFabricPlus$hideSkins = list.stream().noneMatch(e -> e.getProfile().properties().containsKey("textures"));
             return list;
         }
 
         final List<PlayerInfo> result = new ArrayList<>(list.size());
 
         final int columns = viaFabricPlus$maxSlots / PlayerTabOverlay.MAX_ROWS_PER_COL;
-        boolean anyHasSkinData = false;
         for (int i = 0; i < viaFabricPlus$maxSlots; i++) {
             final int row = i % PlayerTabOverlay.MAX_ROWS_PER_COL;
             final int col = i / PlayerTabOverlay.MAX_ROWS_PER_COL;
-            final PlayerInfo current = list.get(row * columns + col);
-            result.add(current);
-            anyHasSkinData = anyHasSkinData || current.getProfile().properties().containsKey("textures");
+            result.add(list.get(row * columns + col));
         }
-        viaFabricPlus$hideSkins = !anyHasSkinData;
         return result;
     }
 

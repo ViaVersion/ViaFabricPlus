@@ -41,33 +41,12 @@ public final class JLoggerToSLF4J extends Logger {
 
     @Override
     public void log(Level level, String msg) {
-        if (level == Level.FINE) {
-            this.base.debug(msg);
-        } else if (level == Level.WARNING) {
-            this.base.warn(msg);
-        } else if (level == Level.SEVERE) {
-            this.base.error(msg);
-        } else if (level == Level.INFO) {
-            this.base.info(msg);
-        } else {
-            this.base.trace(msg);
-        }
+        this.base.atLevel(toSLF4J(level)).log(msg);
     }
 
     @Override
     public void log(Level level, String msg, Object param1) {
-        if (level == Level.FINE) {
-            this.base.debug(msg, param1);
-        } else if (level == Level.WARNING) {
-            this.base.warn(msg, param1);
-        } else if (level == Level.SEVERE) {
-            this.base.error(msg, param1);
-        } else if (level == Level.INFO) {
-            this.base.info(msg, param1);
-        } else {
-            this.base.trace(msg, param1);
-        }
-
+        this.base.atLevel(toSLF4J(level)).setCause(param1 instanceof Throwable cause ? cause : null).log(msg, param1);
     }
 
     @Override
@@ -77,16 +56,20 @@ public final class JLoggerToSLF4J extends Logger {
 
     @Override
     public void log(Level level, String msg, Throwable params) {
+        this.base.atLevel(toSLF4J(level)).setCause(params).log(msg);
+    }
+
+    private static org.slf4j.event.Level toSLF4J(final Level level) {
         if (level == Level.FINE) {
-            this.base.debug(msg, params);
+            return org.slf4j.event.Level.DEBUG;
         } else if (level == Level.WARNING) {
-            this.base.warn(msg, params);
+            return org.slf4j.event.Level.WARN;
         } else if (level == Level.SEVERE) {
-            this.base.error(msg, params);
+            return org.slf4j.event.Level.ERROR;
         } else if (level == Level.INFO) {
-            this.base.info(msg, params);
+            return org.slf4j.event.Level.INFO;
         } else {
-            this.base.trace(msg, params);
+            return org.slf4j.event.Level.TRACE;
         }
     }
 

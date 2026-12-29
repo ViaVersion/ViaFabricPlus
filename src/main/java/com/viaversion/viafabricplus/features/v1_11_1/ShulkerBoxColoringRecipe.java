@@ -46,8 +46,7 @@ public final class ShulkerBoxColoringRecipe extends CustomRecipe {
         int i = 0;
         int j = 0;
 
-        for (int k = 0; k < input.size(); k++) {
-            ItemStack stack = input.getItem(k);
+        for (ItemStack stack : input.items()) {
             if (!stack.isEmpty()) {
                 if (Block.byItem(stack.getItem()) instanceof ShulkerBoxBlock) {
                     i++;
@@ -72,8 +71,7 @@ public final class ShulkerBoxColoringRecipe extends CustomRecipe {
         ItemStack result = ItemStack.EMPTY;
         ItemStack dyeStack = Items.DYE.white().getDefaultInstance();
 
-        for (int i = 0; i < input.size(); i++) {
-            ItemStack stack = input.getItem(i);
+        for (ItemStack stack : input.items()) {
             if (!stack.isEmpty()) {
                 Item item = stack.getItem();
                 if (Block.byItem(item) instanceof ShulkerBoxBlock) {

@@ -24,15 +24,11 @@ package com.viaversion.viafabricplus.protocoltranslator.impl.provider.vialegacy;
 import com.mojang.authlib.DiscoveryService;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.SessionService;
-import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.services.MinecraftServicesDiscoveryService;
 import com.mojang.authlib.services.ProfileNotFoundException;
 import com.mojang.authlib.services.ProfileResult;
-import com.mojang.authlib.services.response.NameAndId;
 import com.viaversion.viaversion.api.minecraft.GameProfile;
 import java.net.Proxy;
-import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.SharedConstants;
 import net.raphimc.vialegacy.protocol.release.r1_7_6_10tor1_8.provider.GameProfileFetcher;
@@ -45,12 +41,7 @@ public final class ViaFabricPlusGameProfileFetcher extends GameProfileFetcher {
 
     @Override
     public UUID loadMojangUuid(final String playerName) {
-        final Optional<NameAndId> nameAndId = GAME_PROFILE_REPOSITORY.findProfileByName(playerName);
-        if (nameAndId.isEmpty()) {
-            throw new ProfileNotFoundException();
-        }
-
-        return nameAndId.get().id();
+        return GAME_PROFILE_REPOSITORY.findProfileByName(playerName).orElseThrow(ProfileNotFoundException::new).id();
     }
 
     @Override
@@ -61,11 +52,9 @@ public final class ViaFabricPlusGameProfileFetcher extends GameProfileFetcher {
         }
 
         final com.mojang.authlib.GameProfile gameProfile = result.profile();
-        final GameProfile.Property[] properties = new GameProfile.Property[gameProfile.properties().size()];
-        int i = 0;
-        for (final Map.Entry<String, Property> entry : gameProfile.properties().entries()) {
-            properties[i++] = new GameProfile.Property(entry.getValue().name(), entry.getValue().value(), entry.getValue().signature());
-        }
+        final GameProfile.Property[] properties = gameProfile.properties().values().stream()
+            .map(property -> new GameProfile.Property(property.name(), property.value(), property.signature()))
+            .toArray(GameProfile.Property[]::new);
         return new GameProfile(gameProfile.name(), gameProfile.id(), properties);
     }
 

@@ -66,12 +66,9 @@ public final class ViaFabricPlusCommandHandler extends ViaCommandHandler {
         pref[pref.length - 1] = "";
 
         final String prefix = String.join(" ", pref);
-        onTabComplete(new ViaFabricPlusCommandSender(ctx.getSource()), args).stream().map(it -> {
-            final SuggestionsBuilder b = new SuggestionsBuilder(builder.getInput(), prefix.length() + builder.getStart());
-            b.suggest(it);
-            return b;
-        }).forEach(builder::add);
-        return builder.buildFuture();
+        final SuggestionsBuilder offsetBuilder = builder.createOffset(builder.getStart() + prefix.length());
+        onTabComplete(new ViaFabricPlusCommandSender(ctx.getSource()), args).forEach(offsetBuilder::suggest);
+        return offsetBuilder.buildFuture();
     }
 
 }

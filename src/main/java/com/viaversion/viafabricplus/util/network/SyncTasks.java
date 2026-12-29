@@ -65,11 +65,9 @@ public final class SyncTasks {
     public static void handleSyncTask(final FriendlyByteBuf buf) {
         final String uuid = buf.readUtf();
 
-        if (PENDING_EXECUTION_TASKS.containsKey(uuid)) {
-            Minecraft.getInstance().execute(() -> { // Execute the task on the main thread
-                final Consumer<RegistryFriendlyByteBuf> task = PENDING_EXECUTION_TASKS.remove(uuid);
-                task.accept(new RegistryFriendlyByteBuf(buf, Minecraft.getInstance().getConnection().registryAccess()));
-            });
+        final Consumer<RegistryFriendlyByteBuf> task = PENDING_EXECUTION_TASKS.remove(uuid);
+        if (task != null) { // Execute the task on the main thread
+            Minecraft.getInstance().execute(() -> task.accept(new RegistryFriendlyByteBuf(buf, Minecraft.getInstance().getConnection().registryAccess())));
         }
     }
 

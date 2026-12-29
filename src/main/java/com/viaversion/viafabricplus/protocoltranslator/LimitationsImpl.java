@@ -32,7 +32,6 @@ import com.viaversion.viaversion.libs.gson.JsonObject;
 import com.viaversion.viaversion.protocols.v1_10to1_11.Protocol1_10To1_11;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
-import java.util.Objects;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
@@ -93,22 +92,27 @@ public final class LimitationsImpl implements Limitations {
 
     @Override
     public boolean itemExists(final Item item, final ProtocolVersion version) {
-        return !this.itemDiff.containsKey(item) || this.itemDiff.get(item).contains(version);
+        return existsIn(this.itemDiff, item, version);
     }
 
     @Override
     public boolean enchantmentExists(final ResourceKey<Enchantment> enchantment, final ProtocolVersion version) {
-        return !this.enchantmentDiff.containsKey(enchantment) || this.enchantmentDiff.get(enchantment).contains(version);
+        return existsIn(this.enchantmentDiff, enchantment, version);
     }
 
     @Override
     public boolean effectExists(final Holder<MobEffect> effect, final ProtocolVersion version) {
-        return !this.effectDiff.containsKey(effect) || this.effectDiff.get(effect).contains(version);
+        return existsIn(this.effectDiff, effect, version);
     }
 
     @Override
     public boolean bannerPatternExists(final ResourceKey<BannerPattern> pattern, final ProtocolVersion version) {
-        return !this.patternDiff.containsKey(pattern) || this.patternDiff.get(pattern).contains(version);
+        return existsIn(this.patternDiff, pattern, version);
+    }
+
+    private static <T> boolean existsIn(final Reference2ObjectMap<T, ProtocolVersionRange> diff, final T key, final ProtocolVersion version) {
+        final ProtocolVersionRange versions = diff.get(key);
+        return versions == null || versions.contains(version);
     }
 
     @Override
@@ -150,7 +154,7 @@ public final class LimitationsImpl implements Limitations {
 
         final PotionContents potionContents = stack.get(DataComponents.POTION_CONTENTS);
         if (potionContents != null) {
-            for (final MobEffectInstance effectInstance : Objects.requireNonNull(potionContents).getAllEffects()) {
+            for (final MobEffectInstance effectInstance : potionContents.getAllEffects()) {
                 if (!effectExists(effectInstance.getEffect(), ViaFabricPlus.api().targetVersion())) {
                     return false;
                 }
@@ -200,11 +204,7 @@ public final class LimitationsImpl implements Limitations {
     private void fillItems(final JsonObject object) {
         for (final String element : object.keySet()) {
             final ProtocolVersionRange versions = ProtocolVersionRange.fromString(object.get(element).getAsString());
-            final Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(element)).orElse(null);
-            if (item == null) {
-                throw new IllegalStateException("Unknown item: " + element);
-            }
-
+            final Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(element)).orElseThrow(() -> new IllegalStateException("Unknown item: " + element));
             itemDiff.put(item, versions);
         }
     }

@@ -24,7 +24,6 @@ package com.viaversion.viafabricplus.util;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 import net.lenni0451.reflect.ClassLoaders;
@@ -51,15 +50,8 @@ public final class ClassLoaderPriorityUtil {
                 return;
             }
 
-            final File[] files = jars.toFile().listFiles();
-            if (files == null) {
-                return;
-            }
-
-            final File[] jarFiles = Arrays.stream(files)
-                .filter(file -> file.getName().endsWith(".jar"))
-                .toArray(File[]::new);
-            if (jarFiles.length == 0) {
+            final File[] jarFiles = jars.toFile().listFiles((_, name) -> name.endsWith(".jar"));
+            if (jarFiles == null || jarFiles.length == 0) {
                 return;
             }
 

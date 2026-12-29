@@ -62,11 +62,8 @@ public final class ResourcePackHeaderDiff {
     }
 
     public static WorldVersion get(final ProtocolVersion version) {
-        if (!GAME_VERSION_DIFF.containsKey(version)) {
-            return SharedConstants.getCurrentVersion();
-        } else {
-            return GAME_VERSION_DIFF.get(version);
-        }
+        final WorldVersion gameVersion = GAME_VERSION_DIFF.get(version);
+        return gameVersion != null ? gameVersion : SharedConstants.getCurrentVersion();
     }
 
     private static void registerVersion(final ProtocolVersion version, final int majorVersion, final int minorVersion, final String name, final String id) {

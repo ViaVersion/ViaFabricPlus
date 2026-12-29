@@ -29,7 +29,6 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -60,7 +59,7 @@ public final class JsonSave {
     public static void write(final Path path, final Supplier<JsonObject> supplier) {
         final JsonObject object = supplier.get();
         if (object != null) {
-            try (final BufferedWriter writer = Files.newBufferedWriter(path, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
+            try (final BufferedWriter writer = Files.newBufferedWriter(path)) {
                 GSON.toJson(object, writer);
             } catch (Exception e) {
                 ViaFabricPlusImpl.impl().logger().error("Failed to write file: {}!", path.getFileName(), e);

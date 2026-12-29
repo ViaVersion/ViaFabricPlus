@@ -77,7 +77,6 @@ import net.minecraft.world.item.crafting.ShieldDecorationRecipe;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.TransmuteRecipe;
 import net.minecraft.world.item.crafting.TransmuteResult;
-import net.minecraft.world.level.ItemLike;
 import net.raphimc.vialegacy.api.LegacyProtocolVersion;
 
 public final class Recipes1_11_2 {
@@ -119,11 +118,7 @@ public final class Recipes1_11_2 {
                         case LegacyShapedRecipe legacyShapedRecipe -> {
                             final Map<Character, Ingredient> ingredients = new HashMap<>();
                             for (Map.Entry<Character, List<Item>> entry : legacyShapedRecipe.legend.entrySet()) {
-                                final ItemLike[] items = new ItemLike[entry.getValue().size()];
-                                for (int j = 0; j < entry.getValue().size(); j++) {
-                                    items[j] = entry.getValue().get(j);
-                                }
-                                ingredients.put(entry.getKey(), Ingredient.of(items));
+                                ingredients.put(entry.getKey(), Ingredient.of(entry.getValue().stream()));
                             }
                             final ItemStackTemplate output = legacyShapedRecipe.result.toItemStack();
                             final Recipe.CommonInfo commonInfo = new Recipe.CommonInfo(false);
@@ -133,14 +128,7 @@ public final class Recipes1_11_2 {
                         }
                         case LegacyShapelessRecipe legacyShapelessRecipe -> {
                             final ItemStackTemplate output = legacyShapelessRecipe.result.toItemStack();
-                            final List<Ingredient> ingredients = new ArrayList<>();
-                            for (List<Item> ingredientIds : legacyShapelessRecipe.ingredients) {
-                                final ItemLike[] items = new ItemLike[ingredientIds.size()];
-                                for (int j = 0; j < ingredientIds.size(); j++) {
-                                    items[j] = ingredientIds.get(j);
-                                }
-                                ingredients.add(Ingredient.of(items));
-                            }
+                            final List<Ingredient> ingredients = legacyShapelessRecipe.ingredients.stream().map(items -> Ingredient.of(items.stream())).toList();
                             final Recipe.CommonInfo commonInfo = new Recipe.CommonInfo(false);
                             final CraftingRecipe.CraftingBookInfo craftingBookInfo = new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, legacyShapelessRecipe.group);
                             final CraftingRecipe recipe = new ShapelessRecipe(commonInfo, craftingBookInfo, output, ingredients);
@@ -148,18 +136,12 @@ public final class Recipes1_11_2 {
                         }
                         case LegacySmeltingRecipe legacySmeltingRecipe -> {
                             final ItemStackTemplate output = legacySmeltingRecipe.result.toItemStack();
-                            final ItemLike[] inputItems = new ItemLike[legacySmeltingRecipe.input.size()];
-                            for (int j = 0; j < legacySmeltingRecipe.input.size(); j++) {
-                                inputItems[j] = legacySmeltingRecipe.input.get(j);
-                            }
-                            final Ingredient input = Ingredient.of(inputItems);
+                            final Ingredient input = Ingredient.of(legacySmeltingRecipe.input.stream());
                             final Recipe.CommonInfo commonInfo = new Recipe.CommonInfo(false);
                             final AbstractCookingRecipe.CookingBookInfo cookingBookInfo = new AbstractCookingRecipe.CookingBookInfo(CookingBookCategory.MISC, "");
                             final SmeltingRecipe recipe = new SmeltingRecipe(commonInfo, cookingBookInfo, input, output, legacySmeltingRecipe.experience, 200);
                             recipes.add(new RecipeHolder<>(key, recipe));
                         }
-                        default ->
-                            throw new IllegalStateException("Unknown legacy recipe type: " + legacyRecipe.getFirst().getClass());
                     }
                 }
             }
@@ -232,12 +214,11 @@ public final class Recipes1_11_2 {
     }
 
     private static Item getItemById(final Identifier id) {
-        final Item item = BuiltInRegistries.ITEM.getOptional(id).orElse(null);
-        if (item == null) {
-            throw new IllegalStateException("Unknown item: " + id.toString());
-        }
+        return BuiltInRegistries.ITEM.getOptional(id).orElseThrow(() -> new IllegalStateException("Unknown item: " + id));
+    }
 
-        return item;
+    private static List<Item> getItemsByIds(final JsonArray ids) {
+        return ids.asList().stream().map(id -> getItemById(Identifier.parse(id.getAsString()))).toList();
     }
 
     private sealed interface LegacyRecipe permits LegacyShapedRecipe, LegacyShapelessRecipe, LegacySmeltingRecipe {
@@ -263,18 +244,10 @@ public final class Recipes1_11_2 {
         public static LegacyShapedRecipe fromJson(final JsonObject obj) {
             final String group = obj.has("group") ? obj.get("group").getAsString() : "";
             final RecipeItemStack result = RecipeItemStack.fromJson(obj.getAsJsonObject("result"));
-            final List<String> pattern = new ArrayList<>();
-            for (JsonElement element : obj.getAsJsonArray("pattern")) {
-                pattern.add(element.getAsString());
-            }
+            final List<String> pattern = obj.getAsJsonArray("pattern").asList().stream().map(JsonElement::getAsString).toList();
             final Map<Character, List<Item>> legend = new HashMap<>();
             for (Map.Entry<String, JsonElement> entry : obj.getAsJsonObject("legend").entrySet()) {
-                final char key = entry.getKey().charAt(0);
-                final List<Item> items = new ArrayList<>();
-                for (JsonElement itemId : entry.getValue().getAsJsonArray()) {
-                    items.add(getItemById(Identifier.parse(itemId.getAsString())));
-                }
-                legend.put(key, items);
+                legend.put(entry.getKey().charAt(0), getItemsByIds(entry.getValue().getAsJsonArray()));
             }
             return new LegacyShapedRecipe(group, result, pattern, legend);
         }
@@ -287,14 +260,7 @@ public final class Recipes1_11_2 {
         public static LegacyShapelessRecipe fromJson(final JsonObject obj) {
             final String group = obj.has("group") ? obj.get("group").getAsString() : "";
             final RecipeItemStack result = RecipeItemStack.fromJson(obj.getAsJsonObject("result"));
-            final List<List<Item>> ingredients = new ArrayList<>();
-            for (JsonElement element : obj.getAsJsonArray("ingredients")) {
-                final List<Item> items = new ArrayList<>();
-                for (JsonElement itemId : element.getAsJsonArray()) {
-                    items.add(getItemById(Identifier.parse(itemId.getAsString())));
-                }
-                ingredients.add(items);
-            }
+            final List<List<Item>> ingredients = obj.getAsJsonArray("ingredients").asList().stream().map(ids -> getItemsByIds(ids.getAsJsonArray())).toList();
             return new LegacyShapelessRecipe(group, result, ingredients);
         }
 
@@ -306,10 +272,7 @@ public final class Recipes1_11_2 {
         public static LegacySmeltingRecipe fromJson(final JsonObject obj) {
             final String group = obj.has("group") ? obj.get("group").getAsString() : "";
             final RecipeItemStack result = RecipeItemStack.fromJson(obj.getAsJsonObject("result"));
-            final List<Item> input = new ArrayList<>();
-            for (JsonElement element : obj.getAsJsonArray("input")) {
-                input.add(getItemById(Identifier.parse(element.getAsString())));
-            }
+            final List<Item> input = getItemsByIds(obj.getAsJsonArray("input"));
             final float experience = obj.get("experience").getAsFloat();
             return new LegacySmeltingRecipe(group, result, input, experience);
         }

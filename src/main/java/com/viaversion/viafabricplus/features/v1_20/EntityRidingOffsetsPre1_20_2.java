@@ -26,7 +26,6 @@ import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.Animal;
@@ -124,23 +123,23 @@ public final class EntityRidingOffsetsPre1_20_2 {
             }
             case EnderDragon enderDragonEntity -> yOffset = enderDragonEntity.body.getBbHeight();
             case Hoglin hoglinEntity -> yOffset = hoglinEntity.getBbHeight() - (hoglinEntity.isBaby() ? 0.2F : 0.15F);
-            case Llama llama -> {
+            case Llama _ -> {
                 return new Vec3(0, entity.getBbHeight() * 0.6F, -0.3F);
             }
-            case Phantom phantom -> yOffset = entity.getEyeHeight();
-            case Piglin piglin -> yOffset = entity.getBbHeight() * 0.92F;
-            case Ravager ravager -> yOffset = 2.1F;
-            case SkeletonHorse skeletonHorse -> yOffset -= 0.1875F;
-            case Sniffer sniffer -> yOffset = 1.8F;
-            case Spider spider -> yOffset = entity.getBbHeight() * 0.5F;
+            case Phantom _ -> yOffset = entity.getEyeHeight();
+            case Piglin _ -> yOffset = entity.getBbHeight() * 0.92F;
+            case Ravager _ -> yOffset = 2.1F;
+            case SkeletonHorse _ -> yOffset -= 0.1875F;
+            case Sniffer _ -> yOffset = 1.8F;
+            case Spider _ -> yOffset = entity.getBbHeight() * 0.5F;
             case Strider striderEntity -> {
                 final float speed = Math.min(0.25F, striderEntity.walkAnimation.speed());
                 final float animationProgress = striderEntity.walkAnimation.position();
                 yOffset = striderEntity.getBbHeight() - 0.19F + (0.12F * Mth.cos(animationProgress * 1.5F) * 2F * speed);
             }
             case Zoglin zoglinEntity -> yOffset = zoglinEntity.getBbHeight() - (zoglinEntity.isBaby() ? 0.2F : 0.15F);
-            case AbstractChestedHorse abstractChestedHorse -> yOffset -= 0.25F;
-            case AbstractMinecart abstractMinecart -> yOffset = 0F;
+            case AbstractChestedHorse _ -> yOffset -= 0.25F;
+            case AbstractMinecart _ -> yOffset = 0F;
             default -> {
             }
         }
@@ -155,38 +154,24 @@ public final class EntityRidingOffsetsPre1_20_2 {
     }
 
     public static double getHeightOffset(final Entity entity) {
-        if (entity instanceof Allay || entity instanceof Vex) {
-            if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_19_1)) {
-                return 0D;
-            } else {
-                return 0.4D;
+        return switch (entity) {
+            case Allay _, Vex _ ->
+                ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_19_1) ? 0D : 0.4D;
+            case ArmorStand armorStandEntity -> armorStandEntity.isMarker() ? 0D : 0.1D;
+            case Endermite _, Silverfish _ -> 0.1D;
+            case Shulker shulkerEntity -> {
+                final Entity vehicle = shulkerEntity.getVehicle();
+                yield !(vehicle instanceof Boat) && vehicle.getType() != EntityTypes.MINECART ? 0D : 0.1875D - getMountedHeightOffset(vehicle, null).y;
             }
-        } else if (entity instanceof ArmorStand armorStandEntity) {
-            return armorStandEntity.isMarker() ? 0D : 0.1D;
-        } else if (entity instanceof Endermite) {
-            return 0.1D;
-        } else if (entity instanceof Shulker shulkerEntity) {
-            final EntityType<?> vehicleType = shulkerEntity.getVehicle().getType();
-            return !(shulkerEntity.getVehicle() instanceof Boat) && vehicleType != EntityTypes.MINECART ? 0D : 0.1875D - getMountedHeightOffset(shulkerEntity.getVehicle(), null).y;
-        } else if (entity instanceof Silverfish) {
-            return 0.1D;
-        } else if (entity instanceof ZombifiedPiglin zombifiedPiglinEntity) {
-            return zombifiedPiglinEntity.isBaby() ? -0.05D : -0.45D;
-        } else if (entity instanceof Zombie zombieEntity) {
-            return zombieEntity.isBaby() ? 0D : -0.45D;
-        } else if (entity instanceof Animal) {
-            return 0.14D;
-        } else if (entity instanceof PatrollingMonster) {
-            return -0.45D;
-        } else if (entity instanceof Player) {
-            return -0.35D;
-        } else if (entity instanceof AbstractPiglin abstractPiglinEntity) {
-            return abstractPiglinEntity.isBaby() ? -0.05D : -0.45D;
-        } else if (entity instanceof AbstractSkeleton) {
-            return -0.6D;
-        }
-
-        return 0D;
+            case ZombifiedPiglin zombifiedPiglinEntity -> zombifiedPiglinEntity.isBaby() ? -0.05D : -0.45D;
+            case Zombie zombieEntity -> zombieEntity.isBaby() ? 0D : -0.45D;
+            case Animal _ -> 0.14D;
+            case PatrollingMonster _ -> -0.45D;
+            case Player _ -> -0.35D;
+            case AbstractPiglin abstractPiglinEntity -> abstractPiglinEntity.isBaby() ? -0.05D : -0.45D;
+            case AbstractSkeleton _ -> -0.6D;
+            default -> 0D;
+        };
     }
 
 }

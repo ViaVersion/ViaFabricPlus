@@ -21,6 +21,7 @@
 
 package com.viaversion.viafabricplus.settings.base;
 
+import com.google.common.base.Enums;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.viaversion.viafabricplus.api.settings.base.EnumSetting;
@@ -65,15 +66,8 @@ public final class EnumSettingImpl<T extends Enum<T> & EnumSetting.EnumValue> ex
     @Override
     public void read(final JsonObject object) {
         final JsonElement value = this.value(object);
-        if (value == null) {
-            return;
-        }
-
-        for (final T constant : this.defaultValue().getDeclaringClass().getEnumConstants()) {
-            if (constant.name().equals(value.getAsString())) {
-                this.setValue(constant);
-                return;
-            }
+        if (value != null) {
+            Enums.getIfPresent(this.defaultValue().getDeclaringClass(), value.getAsString()).toJavaUtil().ifPresent(this::setValue);
         }
     }
 
