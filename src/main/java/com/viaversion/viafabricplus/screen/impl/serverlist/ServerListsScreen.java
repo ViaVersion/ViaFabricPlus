@@ -45,9 +45,9 @@ public final class ServerListsScreen extends VFPPopup {
 
         // Opened with the parent of the popup, so going back from a server list skips the popup
         this.addRenderableWidget(Button.builder(ClassiCubeServerListScreen.TITLE, _ -> screens.openClassiCubeServerListScreen(this.prevScreen))
-            .pos(x, body.top() + BUTTON_MARGIN).size(Button.BIG_WIDTH, Button.DEFAULT_HEIGHT).build());
+            .bounds(x, body.top() + BUTTON_MARGIN, Button.BIG_WIDTH, Button.DEFAULT_HEIGHT).build());
         this.addRenderableWidget(Button.builder(BetaCraftServerListScreen.TITLE, _ -> screens.openBetaCraftServerListScreen(this.prevScreen))
-            .pos(x, body.top() + BUTTON_MARGIN + Button.DEFAULT_HEIGHT + BUTTON_MARGIN).size(Button.BIG_WIDTH, Button.DEFAULT_HEIGHT).build());
+            .bounds(x, body.top() + BUTTON_MARGIN + Button.DEFAULT_HEIGHT + BUTTON_MARGIN, Button.BIG_WIDTH, Button.DEFAULT_HEIGHT).build());
     }
 
 }

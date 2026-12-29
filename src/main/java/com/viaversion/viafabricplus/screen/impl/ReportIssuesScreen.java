@@ -69,8 +69,7 @@ public final class ReportIssuesScreen extends VFPPopup {
         int i = 0;
         for (Map.Entry<String, Runnable> entry : actions.entrySet()) {
             this.addRenderableWidget(Button.builder(Component.translatable(entry.getKey()), _ -> entry.getValue().run())
-                .pos(body.left() + (body.width() - Button.BIG_WIDTH) / 2, body.top() + BUTTON_MARGIN + i * (Button.DEFAULT_HEIGHT + BUTTON_MARGIN))
-                .size(Button.BIG_WIDTH, Button.DEFAULT_HEIGHT).build());
+                .bounds(body.left() + (body.width() - Button.BIG_WIDTH) / 2, body.top() + BUTTON_MARGIN + i * (Button.DEFAULT_HEIGHT + BUTTON_MARGIN), Button.BIG_WIDTH, Button.DEFAULT_HEIGHT).build());
             i++;
         }
     }
