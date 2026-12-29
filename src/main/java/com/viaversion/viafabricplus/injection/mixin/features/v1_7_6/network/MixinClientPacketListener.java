@@ -21,11 +21,15 @@
 
 package com.viaversion.viafabricplus.injection.mixin.features.v1_7_6.network;
 
+import com.viaversion.viafabricplus.ViaFabricPlus;
+import com.viaversion.viafabricplus.features.v1_7_6.ISneakDecay;
 import com.viaversion.viafabricplus.features.v1_7_6.LegacyTabList;
 import com.viaversion.viafabricplus.injection.access.v1_7_6.IPlayerTabOverlay;
+import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -38,6 +42,13 @@ public abstract class MixinClientPacketListener {
     private void initPlayerListFix(ClientboundLoginPacket packet, CallbackInfo ci) {
         LegacyTabList.globalTablistIndex = 0;
         ((IPlayerTabOverlay) Minecraft.getInstance().gui.hud.getTabList()).viaFabricPlus$setMaxPlayers(packet.maxPlayers());
+    }
+
+    @Inject(method = "handleMovePlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;setValuesFromPositionPacket(Lnet/minecraft/world/entity/PositionMoveRotation;Ljava/util/Set;Lnet/minecraft/world/entity/Entity;Z)Z"))
+    private void resetEntitySneakDecay(final ClientboundPlayerPositionPacket packet, final CallbackInfo ci) {
+        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_7_6)) {
+            ((ISneakDecay) Minecraft.getInstance().player).viaFabricPlus$setSneakDecay(0.0F);
+        }
     }
 
 }

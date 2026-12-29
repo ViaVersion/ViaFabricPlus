@@ -22,9 +22,11 @@
 package com.viaversion.viafabricplus.injection.mixin.features.v1_20_5.movement;
 
 import com.viaversion.viafabricplus.ViaFabricPlus;
+import com.viaversion.viafabricplus.features.v1_7_6.ISneakDecay;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import java.util.List;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -39,9 +41,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinEntity {
 
     @Shadow
-    private Level level;
-
-    @Shadow
     public abstract AABB getBoundingBox();
 
     @Shadow
@@ -53,9 +52,13 @@ public abstract class MixinEntity {
     @Shadow
     public abstract Level level();
 
+    @Shadow
+    public abstract boolean isCrouching();
+
     @Inject(method = "collide(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;", at = @At("HEAD"), cancellable = true)
     private void use1_20_6StepCollisionCalculation(Vec3 movement, CallbackInfoReturnable<Vec3> cir) {
-        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_20_5)) {
+        final ProtocolVersion targetVersion = ViaFabricPlus.api().targetVersion();
+        if (targetVersion.olderThanOrEqualTo(ProtocolVersion.v1_20_5)) {
             final Entity thiz = (Entity) (Object) this;
             final AABB box = this.getBoundingBox();
             final List<VoxelShape> collisions = this.level().getEntityCollisions(thiz, box.expandTowards(movement));
@@ -64,7 +67,8 @@ public abstract class MixinEntity {
             final boolean changedY = movement.y != adjustedMovement.y;
             final boolean changedZ = movement.z != adjustedMovement.z;
             final boolean mayTouchGround = this.onGround() || changedY && movement.y < 0D;
-            if (this.maxUpStep() > 0F && mayTouchGround && (changedX || changedZ)) {
+            final boolean onGroundAndSneakingPlayer = this.onGround() && this.isCrouching() && (Object) this instanceof Player;
+            if (this.maxUpStep() > 0F && mayTouchGround && (targetVersion.newerThan(ProtocolVersion.v1_7_6) || (onGroundAndSneakingPlayer || ((ISneakDecay) this).viaFabricPlus$getSneakDecay() < 0.05F)) && (changedX || changedZ)) {
                 Vec3 vec3d2 = Entity.collideBoundingBox(thiz, new Vec3(movement.x, this.maxUpStep(), movement.z), box, this.level(), collisions);
                 Vec3 vec3d3 = Entity.collideBoundingBox(thiz, new Vec3(0D, this.maxUpStep(), 0D), box.expandTowards(movement.x, 0D, movement.z), this.level(), collisions);
                 if (vec3d3.y < this.maxUpStep()) {
@@ -75,7 +79,7 @@ public abstract class MixinEntity {
                 }
 
                 if (vec3d2.horizontalDistanceSqr() > adjustedMovement.horizontalDistanceSqr()) {
-                    adjustedMovement = vec3d2.add(Entity.collideBoundingBox(thiz, new Vec3(0D, -vec3d2.y + (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_13_2) ? 0 : movement.y), 0D), box.move(vec3d2), this.level(), collisions));
+                    adjustedMovement = vec3d2.add(Entity.collideBoundingBox(thiz, new Vec3(0D, -vec3d2.y + (targetVersion.olderThanOrEqualTo(ProtocolVersion.v1_13_2) ? 0 : movement.y), 0D), box.move(vec3d2), this.level(), collisions));
                 }
             }
 

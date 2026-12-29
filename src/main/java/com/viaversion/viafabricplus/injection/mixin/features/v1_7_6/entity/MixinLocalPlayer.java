@@ -19,26 +19,35 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package com.viaversion.viafabricplus.injection.mixin.features.v1_7_6;
+package com.viaversion.viafabricplus.injection.mixin.features.v1_7_6.entity;
 
 import com.viaversion.viafabricplus.ViaFabricPlus;
+import com.viaversion.viafabricplus.features.v1_7_6.ISneakDecay;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.LocalPlayer;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(LivingEntity.class)
-public abstract class MixinLivingEntity {
+@Mixin(LocalPlayer.class)
+public abstract class MixinLocalPlayer implements ISneakDecay {
 
-    @Redirect(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;canSimulateMovement()Z", ordinal = 1))
-    private boolean useClientSideMovement(final LivingEntity instance) {
-        return ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_7_6) || instance.canSimulateMovement();
-    }
+    @Shadow
+    public ClientInput input;
 
-    @Redirect(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isEffectiveAi()Z", ordinal = 1))
-    private boolean useClientSideAI(final LivingEntity instance) {
-        return ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_7_6) || instance.isEffectiveAi();
+    @Inject(method = "aiStep", at = @At(value = "FIELD", target = "Lnet/minecraft/client/player/LocalPlayer;noPhysics:Z", opcode = Opcodes.GETFIELD))
+    private void maxSneakDecay(final CallbackInfo ci) {
+        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_7_6)) {
+            final float decay = this.viaFabricPlus$getSneakDecay();
+            this.viaFabricPlus$setLastSneakDecay(decay);
+            if (this.input.keyPresses.shift() && decay < 0.2F) {
+                this.viaFabricPlus$setSneakDecay(0.2F);
+            }
+        }
     }
 
 }
