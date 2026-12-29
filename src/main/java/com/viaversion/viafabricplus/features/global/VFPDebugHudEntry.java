@@ -22,19 +22,15 @@
 package com.viaversion.viafabricplus.features.global;
 
 import com.viaversion.viafabricplus.ViaFabricPlus;
-import com.viaversion.viafabricplus.features.v1_7_6.ISneakDecay;
 import com.viaversion.viafabricplus.screen.base.VFPScreen;
 import com.viaversion.viaversion.api.connection.ProtocolInfo;
 import com.viaversion.viaversion.api.connection.UserConnection;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.components.debug.DebugGroup;
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.raphimc.vialegacy.api.LegacyProtocolVersion;
@@ -66,11 +62,6 @@ public final class VFPDebugHudEntry implements DebugScreenEntry {
         if (entityTracker1_7_10 != null) {
             lines.addFactToGroup(GROUP, "1.7 entities", fact -> fact.value(entityTracker1_7_10.getTrackedEntities().size()));
             lines.addFactToGroup(GROUP, "Virtual holograms", fact -> fact.value(entityTracker1_7_10.getVirtualHolograms().size()));
-
-            final Player player = Minecraft.getInstance().player;
-            if (player != null) {
-                lines.addFactToGroup(GROUP, "1.7 eye height", fact -> fact.value(String.valueOf((((ISneakDecay) player).viaFabricPlus$getEyeHeight()))));
-            }
         }
         final SeedStorage seedStorage = connection.get(SeedStorage.class);
         if (seedStorage != null && info.serverProtocolVersion().newerThanOrEqualTo(LegacyProtocolVersion.a1_2_0toa1_2_1_1)) {

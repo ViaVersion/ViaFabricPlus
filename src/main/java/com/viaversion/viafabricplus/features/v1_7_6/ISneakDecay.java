@@ -22,13 +22,11 @@
 package com.viaversion.viafabricplus.features.v1_7_6;
 
 public interface ISneakDecay {
-    float DEFAULT_EYE_HEIGHT = 1.62F;
-
-    float viaFabricPlus$getSneakDecay();
+    void viaFabricPlus$setLastSneakDecay(final float decay);
 
     void viaFabricPlus$setSneakDecay(final float decay);
 
-    default float viaFabricPlus$getEyeHeight() {
-        return DEFAULT_EYE_HEIGHT - this.viaFabricPlus$getSneakDecay();
-    }
+    float viaFabricPlus$getSneakDecay();
+
+    float viaFabricPlus$getEyeHeight(final float partialTicks);
 }

@@ -42,7 +42,9 @@ public abstract class MixinLocalPlayer implements ISneakDecay {
     @Inject(method = "aiStep", at = @At(value = "FIELD", target = "Lnet/minecraft/client/player/LocalPlayer;noPhysics:Z", opcode = Opcodes.GETFIELD))
     private void maxSneakDecay(final CallbackInfo ci) {
         if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_7_6)) {
-            if (this.input.keyPresses.shift() && this.viaFabricPlus$getSneakDecay() < 0.2F) {
+            final float decay = this.viaFabricPlus$getSneakDecay();
+            this.viaFabricPlus$setLastSneakDecay(decay);
+            if (this.input.keyPresses.shift() && decay < 0.2F) {
                 this.viaFabricPlus$setSneakDecay(0.2F);
             }
         }

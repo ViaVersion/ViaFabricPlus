@@ -55,7 +55,7 @@ public abstract class MixinAvatar {
     @Inject(method = "getDefaultDimensions", at = @At("HEAD"), cancellable = true)
     private void modifyDimensions(Pose pose, CallbackInfoReturnable<EntityDimensions> cir) {
         if (pose == Pose.CROUCHING) {
-            if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_7_2)) {
+            if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_7_6)) {
                 cir.setReturnValue(STANDING_DIMENSIONS);
             } else if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_8)) {
                 cir.setReturnValue(viaFabricPlus$sneaking_dimensions_v1_8);

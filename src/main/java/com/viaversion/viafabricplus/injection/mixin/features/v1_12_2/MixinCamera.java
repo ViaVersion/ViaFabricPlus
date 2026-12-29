@@ -21,7 +21,10 @@
 
 package com.viaversion.viafabricplus.injection.mixin.features.v1_12_2;
 
+import com.viaversion.viafabricplus.ViaFabricPlus;
 import com.viaversion.viafabricplus.ViaFabricPlusImpl;
+import com.viaversion.viafabricplus.features.v1_7_6.ISneakDecay;
+import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -46,6 +49,14 @@ public abstract class MixinCamera {
     private void sneakInstantly(CallbackInfo ci) {
         if (ViaFabricPlusImpl.impl().visuals().sneakInstantly().isActive()) {
             this.eyeHeight = this.eyeHeightOld = this.entity.getEyeHeight();
+        }
+    }
+
+    // The decay is interpolated but Entity#getEyeHeight does not receive partialTicks, so recalculate the value here for proper smoothed animation.
+    @Inject(method = "alignWithEntity", at = @At("HEAD"))
+    private void interpolateSneakDecay(final float partialTicks, final CallbackInfo ci) {
+        if (ViaFabricPlus.api().targetVersion().olderThanOrEqualTo(ProtocolVersion.v1_7_6) && this.entity != null) {
+            this.eyeHeight = ((ISneakDecay) this.entity).viaFabricPlus$getEyeHeight(partialTicks);
         }
     }
 
