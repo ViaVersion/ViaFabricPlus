@@ -26,7 +26,6 @@ import com.viaversion.viafabricplus.features.v1_7_6.ISneakDecay;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import java.util.List;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -62,24 +61,27 @@ public abstract class MixinEntity {
             final Entity thiz = (Entity) (Object) this;
             final AABB box = this.getBoundingBox();
             final List<VoxelShape> collisions = this.level().getEntityCollisions(thiz, box.expandTowards(movement));
-            Vec3 adjustedMovement = movement.lengthSqr() == 0D ? movement : Entity.collideBoundingBox(thiz, movement, box, this.level(), collisions);
+
+            Vec3 adjustedMovement = movement.lengthSqr() == 0.0D ? movement : Entity.collideBoundingBox(thiz, movement, box, this.level(), collisions);
+
             final boolean changedX = movement.x != adjustedMovement.x;
             final boolean changedY = movement.y != adjustedMovement.y;
             final boolean changedZ = movement.z != adjustedMovement.z;
-            final boolean mayTouchGround = this.onGround() || changedY && movement.y < 0D;
-            final boolean onGroundAndSneakingPlayer = this.onGround() && this.isCrouching() && (Object) this instanceof Player;
-            if (this.maxUpStep() > 0F && mayTouchGround && (targetVersion.newerThan(ProtocolVersion.v1_7_6) || (onGroundAndSneakingPlayer || ((ISneakDecay) this).viaFabricPlus$getSneakDecay() < 0.05F)) && (changedX || changedZ)) {
+            final boolean mayTouchGround = this.onGround() || changedY && movement.y < 0.0D;
+
+            final boolean allowStep1_7 = ((this.onGround() && this.isCrouching()) || ((ISneakDecay) this).viaFabricPlus$getSneakDecay() < 0.05F);
+            if (this.maxUpStep() > 0.0F && mayTouchGround && (targetVersion.newerThan(ProtocolVersion.v1_7_6) || allowStep1_7) && (changedX || changedZ)) {
                 Vec3 vec3d2 = Entity.collideBoundingBox(thiz, new Vec3(movement.x, this.maxUpStep(), movement.z), box, this.level(), collisions);
-                Vec3 vec3d3 = Entity.collideBoundingBox(thiz, new Vec3(0D, this.maxUpStep(), 0D), box.expandTowards(movement.x, 0D, movement.z), this.level(), collisions);
+                Vec3 vec3d3 = Entity.collideBoundingBox(thiz, new Vec3(0.0D, this.maxUpStep(), 0.0D), targetVersion.olderThanOrEqualTo(ProtocolVersion.v1_7_6) ? box : box.expandTowards(movement.x, 0.0D, movement.z), this.level(), collisions);
                 if (vec3d3.y < this.maxUpStep()) {
-                    Vec3 vec3d4 = Entity.collideBoundingBox(thiz, new Vec3(movement.x, 0D, movement.z), box.move(vec3d3), this.level(), collisions).add(vec3d3);
+                    Vec3 vec3d4 = Entity.collideBoundingBox(thiz, new Vec3(movement.x, 0.0D, movement.z), box.move(vec3d3), this.level(), collisions).add(vec3d3);
                     if (vec3d4.horizontalDistanceSqr() > vec3d2.horizontalDistanceSqr()) {
                         vec3d2 = vec3d4;
                     }
                 }
 
                 if (vec3d2.horizontalDistanceSqr() > adjustedMovement.horizontalDistanceSqr()) {
-                    adjustedMovement = vec3d2.add(Entity.collideBoundingBox(thiz, new Vec3(0D, -vec3d2.y + (targetVersion.olderThanOrEqualTo(ProtocolVersion.v1_13_2) ? 0 : movement.y), 0D), box.move(vec3d2), this.level(), collisions));
+                    adjustedMovement = vec3d2.add(Entity.collideBoundingBox(thiz, new Vec3(0.0D, -vec3d2.y + (targetVersion.olderThanOrEqualTo(ProtocolVersion.v1_13_2) ? 0.0D : movement.y), 0.0D), box.move(vec3d2), this.level(), collisions));
                 }
             }
 
