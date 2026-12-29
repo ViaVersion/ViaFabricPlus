@@ -68,7 +68,7 @@ public abstract class MixinEntity {
             final boolean changedZ = movement.z != adjustedMovement.z;
             final boolean mayTouchGround = this.onGround() || changedY && movement.y < 0D;
             final boolean onGroundAndSneakingPlayer = this.onGround() && this.isCrouching() && (Object) this instanceof Player;
-            if (this.maxUpStep() > 0F && mayTouchGround && (targetVersion.newerThan(ProtocolVersion.v1_7_6) || (onGroundAndSneakingPlayer || ((ISneakDecay)this).viaFabricPlus$getSneakDecay() < 0.05F)) && (changedX || changedZ)) {
+            if (this.maxUpStep() > 0F && mayTouchGround && (targetVersion.newerThan(ProtocolVersion.v1_7_6) || (onGroundAndSneakingPlayer || ((ISneakDecay) this).viaFabricPlus$getSneakDecay() < 0.05F)) && (changedX || changedZ)) {
                 Vec3 vec3d2 = Entity.collideBoundingBox(thiz, new Vec3(movement.x, this.maxUpStep(), movement.z), box, this.level(), collisions);
                 Vec3 vec3d3 = Entity.collideBoundingBox(thiz, new Vec3(0D, this.maxUpStep(), 0D), box.expandTowards(movement.x, 0D, movement.z), this.level(), collisions);
                 if (vec3d3.y < this.maxUpStep()) {
