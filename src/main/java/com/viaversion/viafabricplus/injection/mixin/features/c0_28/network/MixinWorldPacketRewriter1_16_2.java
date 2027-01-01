@@ -29,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 @Mixin(value = WorldPacketRewriter1_16_2.class, remap = false)
 public abstract class MixinWorldPacketRewriter1_16_2 {
 
-    @ModifyConstant(method = "lambda$register$0", constant = @Constant(intValue = 16))
+    @ModifyConstant(method = "register", constant = @Constant(intValue = 16))
     private static int modifySectionCountToSupportClassicWorldHeight(int constant) {
         return 64;
     }
