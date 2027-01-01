@@ -48,12 +48,6 @@ public final class ViaFabricPlusConfig extends AbstractViaConfig {
             modified = true;
         }
 
-        // 4.4.3 additions
-        if (modified || !existingConfig.contains("send-player-details")) {
-            set("send-player-details", false);
-            modified = true;
-        }
-
         // 5.1.3 additions
         if (modified || !existingConfig.contains("backup-nested-items")) {
             set("backup-nested-items", true);

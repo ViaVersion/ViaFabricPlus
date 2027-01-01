@@ -88,6 +88,10 @@ All files live in the `config/viafabricplus` folder and are created with safe de
 
 Any jar placed in the `jars` folder next to them overrides the bundled Via\* library of the same name.
 
+By default, ViaFabricPlus tells servers you join its own version and your native Minecraft version, which helps
+anti-cheats and server admins diagnose compatibility issues. To disable it, set `send-player-details` to `false` in
+`viaversion.yml`.
+
 ## Debug HUD
 
 ViaFabricPlus adds its own section to the vanilla **F3 debug screen**, showing the mod version and details about the
