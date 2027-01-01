@@ -1,8 +1,8 @@
 /*
  * This file is part of ViaFabricPlus - https://github.com/ViaVersion/ViaFabricPlus
- * Copyright (C) 2019-2027 the original authors
+ * Copyright (C) 2021-2027 the original authors
  *                         - Florian Reuth <git@florianreuth.de>
- *                         - Raphael Koppensteiner
+ *                         - RK_01/RaphiMC
  * Copyright (C) 2023-2027 ViaVersion and contributors
  *
  * This program is free software: you can redistribute it and/or modify
